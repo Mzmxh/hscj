@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#141613">
+<title>光与静水 · Poolrooms</title>
+<meta name="description" content="一间安静的阈限泳池：细圆角瓷砖、扭曲的釉面反光与一池被水波折叠的倒影。">
+<style>
+:root{
+  --paper:#f5ecd6;
+  --muted:rgba(245,236,214,.64);
+  --faint:rgba(245,236,214,.36);
+  --line:rgba(255,246,224,.17);
+  --glass:rgba(16,24,22,.34);
+  --glass-strong:rgba(15,22,20,.58);
+  --aqua:#eee6d2;
+  --gold:#eee6d2;
+  --rose:#e8dccf;
+  --serif:"Iowan Old Style","Palatino Linotype","Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
+  --sans:"Avenir Next","Segoe UI Variable","PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#0c1312;color:var(--paper);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+#stage{position:fixed;inset:0;overflow:hidden;isolation:isolate}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0e1715;cursor:grab;touch-action:none}
+body.locked #gl{cursor:none}
+#gl.dragging{cursor:grabbing}
+#shadeTop,#shadeBottom{position:absolute;left:0;right:0;pointer-events:none;z-index:2;transition:opacity .5s ease}
+#shadeTop{top:0;height:180px;background:linear-gradient(to bottom,rgba(8,14,13,.48),rgba(8,14,13,.13) 48%,transparent)}
+#shadeBottom{bottom:0;height:190px;background:linear-gradient(to top,rgba(8,14,13,.56),rgba(8,14,13,.16) 48%,transparent)}
+
+/* ── opening title ─────────────────────────────────────────── */
+#brand{position:absolute;z-index:5;top:26px;left:30px;pointer-events:none;transition:opacity .6s ease,transform .6s ease;max-width:min(480px,60vw)}
+.brand-kicker{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:rgba(245,236,214,.74);text-shadow:0 1px 14px rgba(0,0,0,.35)}
+.brand-kicker i{display:block;width:18px;height:1px;background:var(--aqua);opacity:.8}
+.brand-kicker b{font-weight:600;color:var(--aqua);letter-spacing:.18em}
+#brand h1{margin:11px 0 5px;font-family:var(--serif);font-weight:500;font-size:clamp(27px,3.35vw,48px);line-height:1;letter-spacing:.015em;text-shadow:0 2px 22px rgba(0,0,0,.34)}
+#brand h1 em{font-style:italic;font-weight:400;color:#f0e8d8;margin-left:.08em}
+#brand p{margin:0;font-size:11.5px;letter-spacing:.15em;color:rgba(245,236,214,.63);text-shadow:0 1px 12px rgba(0,0,0,.45)}
+
+/* ── top controls ──────────────────────────────────────────── */
+#topbar{position:absolute;z-index:7;top:25px;right:26px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:min(64vw,760px);transition:opacity .6s ease}
+.pill-btn{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);font-size:11.5px;letter-spacing:.06em;white-space:nowrap;color:rgba(245,236,214,.88);box-shadow:0 4px 22px rgba(0,0,0,.1);transition:background .25s,border-color .25s,color .25s,transform .25s}
+.pill-btn:hover{background:rgba(31,43,39,.6);border-color:rgba(255,246,224,.34);color:#fff8e7}
+.pill-btn:active{transform:translateY(1px)}
+.pill-btn .dot{width:5px;height:5px;border-radius:50%;background:var(--faint);transition:background .25s,box-shadow .25s}
+.pill-btn.on{background:rgba(52,54,48,.66);border-color:rgba(242,235,216,.46);color:#fffaf0}
+.pill-btn.on .dot{background:#f1e7d0;box-shadow:0 0 8px rgba(242,234,212,.62)}
+.pill-btn small{font-size:10px;letter-spacing:.08em;opacity:.68}
+.pill-btn svg{width:13px;height:13px;flex:0 0 auto;opacity:.82}
+#qualityWrap{position:relative}
+#qualityMenu{position:absolute;right:0;top:42px;min-width:218px;padding:7px;border-radius:16px;border:1px solid rgba(255,246,224,.19);background:rgba(14,21,19,.82);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 16px 48px rgba(0,0,0,.36);opacity:0;visibility:hidden;transform:translateY(-5px) scale(.98);transform-origin:top right;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+#qualityWrap.open #qualityMenu{opacity:1;visibility:visible;transform:none}
+#qualityMenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;padding:9px 11px;border-radius:10px;text-align:left;font-size:12px;letter-spacing:.04em;color:rgba(245,236,214,.78)}
+#qualityMenu button:hover{background:rgba(255,246,224,.08);color:#fff}
+#qualityMenu button.sel{background:rgba(135,127,109,.26);color:#fffaf0}
+#qualityMenu button small{font-size:10px;color:rgba(245,236,214,.44);letter-spacing:.03em}
+#qualityMenu .qhead{padding:5px 11px 7px;font-size:9.5px;letter-spacing:.2em;color:var(--faint)}
+#qualityMenu .qsep{height:1px;margin:5px 8px;background:rgba(255,246,224,.1)}
+
+/* ── status, hints ─────────────────────────────────────────── */
+#status{position:absolute;z-index:5;left:30px;bottom:27px;display:flex;align-items:stretch;gap:0;pointer-events:none;border-radius:12px;border:1px solid rgba(255,246,224,.11);background:linear-gradient(120deg,rgba(11,19,17,.44),rgba(11,19,17,.22));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s ease;overflow:hidden}
+.status-item{display:flex;flex-direction:column;gap:3px;padding:9px 15px 8px;min-width:92px}
+.status-item + .status-item{border-left:1px solid rgba(255,246,224,.11)}
+.status-item .k{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,236,214,.46)}
+.status-item strong{font-size:12px;font-weight:500;letter-spacing:.05em;color:rgba(245,236,214,.92);white-space:nowrap}
+.status-item strong em{font-style:normal;color:var(--aqua);font-weight:500}
+#fpsVal{font-variant-numeric:tabular-nums}
+#hint{position:absolute;z-index:6;left:50%;bottom:27px;transform:translateX(-50%);display:flex;align-items:center;gap:15px;height:40px;padding:0 6px 0 17px;border-radius:999px;border:1px solid rgba(255,246,224,.12);background:rgba(12,20,18,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:11px;letter-spacing:.04em;color:rgba(245,236,214,.68);white-space:nowrap;transition:opacity .45s ease,transform .5s ease}
+.hint-group{display:flex;align-items:center;gap:6px}
+.hint-sep{width:1px;height:13px;background:rgba(255,246,224,.18)}
+kbd{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:20px;padding:0 5px;border-radius:5px;border:1px solid rgba(255,246,224,.17);background:rgba(255,246,224,.065);font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.03em;color:rgba(245,236,214,.8);line-height:1}
+#btnLock{height:28px;padding:0 13px;border-radius:999px;background:linear-gradient(120deg,#f6e8c8,#e9d5a5);color:#26312c;font-size:11px;font-weight:650;letter-spacing:.05em;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 16px rgba(0,0,0,.16);transition:filter .2s,transform .2s}
+#btnLock:hover{filter:brightness(1.05)}
+#btnLock:active{transform:translateY(1px)}
+body.locked #hint{opacity:0;pointer-events:none;transform:translate(-50%,8px)}
+body.locked #status{opacity:.72}
+#lockTip{position:absolute;z-index:5;left:50%;top:28px;transform:translate(-50%,-7px);padding:7px 14px;border-radius:999px;background:rgba(12,20,18,.48);border:1px solid rgba(255,246,224,.14);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);font-size:10.5px;letter-spacing:.09em;color:rgba(245,236,214,.72);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap}
+body.locked #lockTip{opacity:1;transform:translate(-50%,0)}
+#crosshair{position:absolute;z-index:4;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .25s}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:rgba(255,248,230,.65);box-shadow:0 0 6px rgba(0,0,0,.35)}
+#crosshair:before{left:8px;top:3px;width:1px;height:12px}
+#crosshair:after{left:3px;top:8px;width:12px;height:1px}
+body.locked #crosshair{opacity:.55}
+#toast{position:absolute;z-index:20;left:50%;top:24px;transform:translate(-50%,-12px);padding:9px 16px;border-radius:999px;border:1px solid rgba(255,246,224,.17);background:rgba(13,21,19,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:11.5px;letter-spacing:.06em;color:rgba(255,247,229,.88);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── clean photo mode ──────────────────────────────────────── */
+body.clean #brand,body.clean #topbar,body.clean #status,body.clean #hint,body.clean #lockTip,body.clean #shadeTop,body.clean #shadeBottom,body.clean #touchUI{opacity:0 !important;pointer-events:none !important}
+body.clean #crosshair{opacity:0 !important}
+#btnRestore{position:absolute;z-index:14;right:22px;bottom:20px;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,246,224,.17);background:rgba(12,20,18,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:10.5px;letter-spacing:.08em;color:rgba(245,236,214,.7);opacity:0;pointer-events:none;transition:opacity .4s}
+body.clean #btnRestore{opacity:.8;pointer-events:auto}
+body.clean #btnRestore:hover{opacity:1;color:#fff}
+body.clean #gl{cursor:default}
+body.bare #btnRestore{display:none !important}
+
+/* ── touch controls ────────────────────────────────────────── */
+#touchUI{display:none}
+@media (pointer:coarse){
+  #hint{display:none}
+  #touchUI{display:block;position:absolute;inset:0;z-index:6;pointer-events:none}
+  #joyBase{position:absolute;left:24px;bottom:84px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(255,246,224,.2);background:rgba(13,22,20,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:auto;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(246,233,206,.75);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  #touchTip{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);font-size:10.5px;letter-spacing:.09em;color:rgba(245,236,214,.65);white-space:nowrap}
+  #status{bottom:auto !important;top:98px !important;left:14px !important;transform:scale(.84) !important;transform-origin:top left !important}
+  .status-item:nth-child(2),.status-item:nth-child(3){display:none}
+  #brand{left:20px;top:20px}
+  #topbar{right:16px;top:20px;max-width:56vw}
+  #btnFull{display:none}
+}
+@media (max-width:860px){
+  #brand p{display:none}
+  #status{left:18px;bottom:82px;transform:scale(.88);transform-origin:bottom left}
+  #hint{bottom:20px}
+  .hint-sep,.hint-group.opt{display:none}
+  #topbar{right:16px;top:20px}
+  .pill-btn{padding:0 10px;font-size:10.5px}
+  .pill-btn small{display:none}
+}
+@media (max-width:560px){
+  #brand h1{font-size:25px}
+  #brand{left:16px;top:16px}
+  #topbar{top:16px;right:12px;gap:5px}
+  #btnUI,#btnAudio{display:none}
+  #status{bottom:78px;left:12px}
+  #hint{width:calc(100% - 24px);justify-content:center;gap:12px;padding-left:12px;bottom:16px}
+}
+
+/* ── loader & fallback ─────────────────────────────────────── */
+#loader{position:absolute;inset:0;z-index:40;background:
+  radial-gradient(ellipse at 72% 30%,rgba(176,168,145,.13),transparent 52%),
+  radial-gradient(ellipse at 24% 78%,rgba(118,114,100,.12),transparent 52%),
+  linear-gradient(145deg,#191b18 0%,#111311 55%,#181b18 100%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .9s cubic-bezier(.2,.6,.2,1),visibility .9s;overflow:hidden}
+#loader:before{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(rgba(240,226,193,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(240,226,193,.35) 1px,transparent 1px);background-size:76px 58px;transform:perspective(500px) rotateX(61deg) scale(1.5) translateY(27%);transform-origin:center bottom;mask-image:linear-gradient(to top,black,transparent 75%)}
+.loader-inner{position:relative;text-align:center;padding:24px}
+.loader-kicker{font-size:9.5px;letter-spacing:.32em;color:var(--aqua);text-transform:uppercase;margin-bottom:17px;opacity:.8}
+.loader-title{font-family:var(--serif);font-weight:400;font-size:clamp(42px,7.3vw,92px);letter-spacing:.1em;line-height:.95;color:#f2e8cf;margin:0}
+.loader-title em{font-style:italic;display:block;font-size:.44em;letter-spacing:.34em;margin-top:16px;color:#d9d3c2}
+.loader-bar{width:min(286px,55vw);height:1px;background:rgba(245,236,214,.16);margin:35px auto 15px;overflow:hidden}
+.loader-bar i{display:block;width:42%;height:100%;background:linear-gradient(90deg,transparent,var(--aqua),#f7f3e8);animation:loadslide 1.8s ease-in-out infinite}
+@keyframes loadslide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.loader-note{font-size:10.5px;letter-spacing:.17em;color:rgba(245,236,214,.46)}
+#loader.ready{opacity:0;visibility:hidden;pointer-events:none}
+#loader.error .loader-bar{display:none}
+#loader.error .loader-note{color:#ffb7a5;letter-spacing:.04em;line-height:1.8;max-width:56ch}
+#fallback{display:none;position:absolute;z-index:30;inset:0;align-items:center;justify-content:center;text-align:center;padding:30px;background:rgba(10,16,15,.9)}
+#fallback h2{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:.06em}
+#fallback p{color:var(--muted);font-size:13px;line-height:1.8;max-width:48ch;margin:12px auto 0}
+@media (prefers-reduced-motion:reduce){.loader-bar i{animation-duration:4s}}
+/* ── liquid glass UI ───────────────────────────────────────────
+   When the optical pass is ready, the old frosted backgrounds are removed
+   from the DOM surfaces and the WebGL pass paints real rim refraction,
+   dispersion and inner highlights in their exact rectangles. */
+body.glass-ready .pill-btn,
+body.glass-ready #hint,
+body.glass-ready #status,
+body.glass-ready #qualityMenu,
+body.glass-ready #btnRestore,
+body.glass-ready #toast,
+body.glass-ready #lockTip,
+body.glass-ready #btnLock,
+body.glass-ready #joyBase,
+body.glass-ready #joyKnob{
+  background: transparent !important;
+  border-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+body.glass-ready .pill-btn,
+body.glass-ready #hint,
+body.glass-ready #status,
+body.glass-ready #qualityMenu,
+body.glass-ready #btnRestore,
+body.glass-ready #toast,
+body.glass-ready #lockTip{
+  text-shadow: 0 1px 10px rgba(0,0,0,.42);
+}
+body.glass-ready #qualityMenu{box-shadow:0 16px 44px rgba(0,0,0,.28) !important}
+body.glass-ready #hint kbd{
+  background:linear-gradient(155deg,rgba(255,246,224,.17),rgba(255,246,224,.035));
+  border-color:rgba(255,246,224,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -2px 4px rgba(0,0,0,.14);
+  text-shadow:none;
+}
+body.glass-ready #btnLock{color:#273029;text-shadow:none;font-weight:700}
+body.glass-ready #joyKnob{box-shadow:0 4px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.55) !important}
+
+body.glass-ready #qualityMenu button{color:rgba(255,248,231,.96)}
+body.glass-ready #qualityMenu button small{color:rgba(245,236,214,.72)}
+body.glass-ready #qualityMenu .qhead,body.glass-ready #qualityMenu button small{opacity:1}
+body.glass-ready #qualityMenu .qhead{color:rgba(245,236,214,.6)}
+body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 14px rgba(0,0,0,.42)}
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" aria-label="可交互的阈限泳池三维场景"></canvas>
+  <div id="shadeTop"></div>
+  <div id="shadeBottom"></div>
+
+  <header id="brand">
+    <div class="brand-kicker"><i></i><span>LEVEL 37</span><b>POOLROOMS</b></div>
+    <h1>光与<em>静水</em></h1>
+    <p>后室泳池 · 细圆角瓷砖与一池静水</p>
+  </header>
+
+  <nav id="topbar" aria-label="场景控制">
+    <button class="pill-btn" id="btnTour" type="button" title="沿池畔缓缓环绕一周">
+      <span class="dot"></span><span>环绕漫游</span>
+    </button>
+    <button class="pill-btn" id="btnAudio" type="button" title="打开或关闭合成环境声景">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2v3.6h2.3L8 12.4V3.6L4.8 6.2H2.5Z"/><path class="wave1" d="M10.3 5.7c.9.8.9 3.7 0 4.6"/><path class="wave2" d="M12.1 3.8c2.1 1.8 2.1 6.6 0 8.4"/></svg>
+      <span>环境音</span><small>关</small>
+    </button>
+    <div id="qualityWrap">
+      <button class="pill-btn" id="btnQuality" type="button" aria-haspopup="true" aria-expanded="false" title="调整渲染精度">
+        <span class="dot"></span><span>画质</span><small id="qualityLabel">自动</small>
+      </button>
+      <div id="qualityMenu" role="menu" aria-label="画质选项">
+        <div class="qhead">RENDER QUALITY</div>
+        <button type="button" data-q="auto" role="menuitem"><span>自动</span><small>随帧率伸缩</small></button>
+        <button type="button" data-q="ultra" role="menuitem"><span>电影</span><small>全分辨率 · 更细腻</small></button>
+        <button type="button" data-q="high" role="menuitem"><span>高</span><small>清晰 · 推荐</small></button>
+        <button type="button" data-q="balanced" role="menuitem"><span>平衡</span><small>省电 · 也很美</small></button>
+        <button type="button" data-q="low" role="menuitem"><span>流畅</span><small>核显友好</small></button>
+        <div class="qsep"></div>
+        <button type="button" data-q="photo" role="menuitem"><span>净化界面</span><small>快捷键 H</small></button>
+      </div>
+    </div>
+    <button class="pill-btn" id="btnFull" type="button" title="全屏">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10"/></svg>
+      <span>全屏</span>
+    </button>
+    <button class="pill-btn" id="btnReset" type="button" title="回到池畔的初始视角">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.1 6.5A5.4 5.4 0 1 1 3 9.7"/><path d="M3 2.8v3.8h3.8"/></svg>
+      <span>回到池畔</span>
+    </button>
+  </nav>
+
+  <div id="status" aria-live="polite">
+    <div class="status-item"><span class="k">所在</span><strong id="zoneName">中庭 · 池畔</strong></div>
+    <div class="status-item"><span class="k">水深 / 空气</span><strong><em id="depthVal">1.53</em> m / 27°C</strong></div>
+    <div class="status-item"><span class="k">帧率</span><strong id="fpsVal">--</strong></div>
+  </div>
+
+  <div id="hint" role="note">
+    <div class="hint-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span></div>
+    <div class="hint-sep"></div>
+    <div class="hint-group opt"><span>拖动环视</span><span style="opacity:.38">/</span><span>双击画面锁定</span></div>
+    <div class="hint-sep opt"></div>
+    <div class="hint-group opt"><kbd>Shift</kbd><span>快步</span></div>
+    <button id="btnLock" type="button" title="锁定鼠标后直接用鼠标环视；按 Esc 释放"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.2" width="8" height="11.6" rx="4"/><path d="M8 2.4v3.8"/></svg>进入漫游</button>
+  </div>
+  <div id="lockTip">鼠标已锁定 · 按 ESC 释放</div>
+  <div id="crosshair"></div>
+
+  <div id="touchUI" aria-hidden="true">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="touchTip">左侧摇杆行走 · 右侧滑动环视</div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <button id="btnRestore" type="button">H · 恢复界面</button>
+
+  <div id="fallback">
+    <div>
+      <h2>水面暂时凝结了</h2>
+      <p id="fallbackMsg">这幅场景需要支持 WebGL 2 的浏览器。请用较新的 Chrome、Edge、Firefox 或 Safari 打开，并确认已启用硬件加速。</p>
+    </div>
+  </div>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-kicker">LEVEL 37 · THE POOLROOMS</div>
+      <div class="loader-title">POOLROOMS<em>光与静水</em></div>
+      <div class="loader-bar"><i></i></div>
+      <div class="loader-note" id="loaderNote">正在铺砖 · 细圆角瓷砖与一池静水</div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════
+   POOLROOMS — a small homemade ray-tracing-like afternoon.
+   Every pixel is solved in a single full-screen fragment pass:
+   exact room/obstacle intersections, curved-tile normal fields,
+   Fresnel reflection + Snell refraction, layered moving water,
+   caustics, sun shadows, bloom and filmic grading.
+   ═══════════════════════════════════════════════════════════════ */
+
+const SCENE_FRAG = "#version 300 es\nprecision highp float;\nprecision highp int;\n\nout vec4 fragColor;\n\nuniform vec2  uResolution;\nuniform float uTime;\nuniform vec3  uCamPos;\nuniform mat3  uCamBasis;\nuniform float uInvTanFov;\nuniform float uFrame;\nuniform int uPhases;\nuniform int uRoomCount;\nuniform int uTraceIters;\nuniform int uObCount;\nuniform int uLightCount;\n\n#define PI  3.14159265359\n#define TAU 6.28318530718\n#define WATER_Y (-0.055)\n#define SUN_DIR normalize(vec3(-0.22, 0.16, -1.0))\n\nconst vec2 POOL_C = vec2(-2.1, -3.7);\nconst vec2 POOL_H = vec2(4.5, 4.5);\n\n/* ──────────────────────────────────────────────────────────────\n   small utilities: hashes, value noise, fbm\n   ────────────────────────────────────────────────────────────── */\nfloat hash11(float p){ p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }\nfloat hash21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\nfloat hash31(vec3 p3){ p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\nvec2 hash22(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }\nvec3 lin(float r, float g, float b){ return pow(max(vec3(r, g, b), vec3(0.0)), vec3(2.2)); }\n\nfloat vnoise(vec2 p){\n  vec2 i = floor(p), f = fract(p);\n  f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),\n             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);\n}\nfloat fbm2(vec2 p){\n  float s = 0.0, a = 0.5;\n  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);\n  for (int i = 0; i < 3; i++){\n    s += a * vnoise(p);\n    p = rot * p * 2.03 + vec2(13.7, 7.1);\n    a *= 0.5;\n  }\n  return s / 0.875;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   the sky beyond the open courtyard: a low, endless afternoon\n   ────────────────────────────────────────────────────────────── */\nvec3 skyColor(vec3 rd){\n  rd = normalize(rd);\n  float h = rd.y;\n  float hz = dot(normalize(rd.xz + vec2(1e-5)), normalize(SUN_DIR.xz));\n  float sunAz = pow(clamp(hz * 0.5 + 0.5, 0.0, 1.0), 2.0);\n\n  // a broad, stylised late-afternoon sky: honey horizon, mint band, violet dome\n  vec3 horizonWarm = vec3(1.36, 0.51, 0.09);\n  vec3 horizonCool = vec3(0.21, 0.12, 0.25);\n  vec3 horizon = mix(horizonCool, horizonWarm, sunAz);\n  vec3 lowAqua  = vec3(0.052, 0.35, 0.47);\n  vec3 violet   = vec3(0.235, 0.062, 0.445);\n  vec3 zenith   = vec3(0.025, 0.040, 0.16);\n  vec3 col;\n\n  if (h < 0.0) {\n    // below the horizon: a hazy, weightless sea of light\n    col = mix(horizon * 0.55, vec3(0.055, 0.14, 0.19), smoothstep(0.0, -0.13, h));\n  } else {\n    col = mix(horizon, lowAqua, smoothstep(0.0, 0.018, h));\n    col = mix(col, violet, smoothstep(0.040, 0.105, h));\n    col = mix(col, zenith, smoothstep(0.120, 0.52, h));\n    col += vec3(0.30, 0.012, 0.19) * exp(-pow((h - 0.050) * 27.0, 2.0)) * (0.25 + 0.75 * sunAz);\n\n    float sd = max(dot(rd, SUN_DIR), 0.0);\n    col += vec3(1.10, 0.24, 0.028) * pow(sd, 55.0) * 0.14;\n    col += vec3(1.55, 0.45, 0.090) * pow(sd, 420.0) * 0.36;\n    float disc = smoothstep(0.99976, 0.99989, sd);\n    col += vec3(8.8, 3.5, 0.80) * disc;\n\n    if (h > 0.015) {\n      vec2 cp = rd.xz / (h + 0.11);\n      cp.x *= 0.36; cp.y *= 0.90;\n      float cl = fbm2(cp * 1.25 + vec2(2.1, 6.4));\n      cl = smoothstep(0.64, 0.84, cl) * smoothstep(0.015, 0.07, h) * (1.0 - smoothstep(0.28, 0.62, h));\n      float az = clamp(sunAz, 0.0, 1.0);\n      vec3 ccol = mix(vec3(0.18, 0.09, 0.32), vec3(0.82, 0.38, 0.20), az);\n      col = mix(col, col * 0.90 + ccol * 0.15, cl * 0.26);\n    }\n  }\n  return max(col, vec3(0.0));\n}\n\n/* ──────────────────────────────────────────────────────────────\n   architecture: a union of tiled rooms and a handful of solid blocks\n   (exact slab intersections - no screen-space shortcuts)\n   ────────────────────────────────────────────────────────────── */\nconst int ROOM_COUNT = 10;\nconst vec3 RMIN[ROOM_COUNT] = vec3[ROOM_COUNT](\n  vec3(-8.8,  0.00, -12.0),   // 0  main pool hall\n  vec3(-6.6, -1.58,  -8.2),   // 1  pool basin\n  vec3(-2.4,  0.00, -43.5),   // 2  long far corridor\n  vec3(-8.8,  0.00, -15.0),   // 3  prism light alcove\n  vec3( 8.6,  0.00,  -9.0),   // 4  side gallery A\n  vec3(11.8,  0.00,  -9.0),   // 5  side gallery back\n  vec3( 8.6,  0.00,  -2.7),   // 6  side gallery B\n  vec3(-22.0, 0.00,  -6.8),   // 7  left corridor\n  vec3(-25.0, 0.00,  -8.4),   // 8  left end room\n  vec3( 0.6,  0.00, -32.0)    // 9  right cross corridor\n);\nconst vec3 RMAX[ROOM_COUNT] = vec3[ROOM_COUNT](\n  vec3( 8.8,  5.60,   6.4),\n  vec3( 2.4,  0.35,   0.8),\n  vec3( 0.8,  4.65, -11.8),\n  vec3(-3.6,  5.60, -11.8),\n  vec3(12.2,  5.00,  -5.8),\n  vec3(17.5,  5.00,  -0.5),\n  vec3(12.2,  5.00,   0.5),\n  vec3(-8.6,  4.65,  -3.2),\n  vec3(-21.8, 4.65,  -1.4),\n  vec3(11.5,  4.65, -28.8)\n);\n\nconst int OB_COUNT = 6;\nconst vec3 OMIN[OB_COUNT] = vec3[OB_COUNT](\n  vec3( 1.30, -1.65, -7.36),  // column rising out of the water\n  vec3( 3.79,  0.00, -8.79),  // hall columns\n  vec3( 3.79,  0.00, -4.39),\n  vec3(-6.60, -1.65, -8.20),  // wide submerged steps\n  vec3(-5.78, -1.65, -8.20),\n  vec3(-8.80,  4.65, -12.45)  // lintel framing the prism doorway\n);\nconst vec3 OMAX[OB_COUNT] = vec3[OB_COUNT](\n  vec3( 2.20,  5.75, -6.46),\n  vec3( 4.51,  5.60, -8.07),\n  vec3( 4.51,  5.60, -3.67),\n  vec3(-5.78, -0.82,  0.80),\n  vec3(-5.02, -1.19,  0.80),\n  vec3(-3.60,  5.75, -11.55)\n);\n\nstruct Hit {\n  float t;\n  vec3  p;\n  vec3  n;\n  int   kind;       // 0 none, 1 solid, 2 water, 3 open sky\n  bool  obstacle;\n  bool  sky;\n  int   obj;\n};\n\nbool insideRoom(vec3 p, int i){\n  return all(greaterThanEqual(p, RMIN[i])) && all(lessThanEqual(p, RMAX[i]));\n}\n\nbool openExit(int boxId, int axis, float sg){\n  // every room is now fully enclosed; the broken-open sky has been replaced by a prism light box\n  return false;\n}\n\nbool hitObstacles(vec3 ro, vec3 rd, float tMax, inout float bestT, out vec3 n, out int obId){\n  bool hit = false;\n  vec3 inv = 1.0 / (rd + vec3(1e-9));\n  for (int i = 0; i < uObCount; i++){\n    vec3 ta = (OMIN[i] - ro) * inv;\n    vec3 tb = (OMAX[i] - ro) * inv;\n    vec3 tlo = min(ta, tb), thi = max(ta, tb);\n    float tn = max(max(tlo.x, tlo.y), tlo.z);\n    float tf = min(min(thi.x, thi.y), thi.z);\n    if (tf >= max(tn, 0.0) && tn > 0.001 && tn < tMax && tn < bestT){\n      int ax = (tn == tlo.x) ? 0 : ((tn == tlo.y) ? 1 : 2);\n      vec3 nn = vec3(0.0);\n      nn[ax] = -sign(rd[ax]);\n      bestT = tn; n = nn; obId = i; hit = true;\n    }\n  }\n  return hit;\n}\n\nbool traceWorld(vec3 ro, vec3 rd, float tMax, bool withObs, out Hit h){\n  h = Hit(1e9, vec3(0.0), vec3(0.0, 1.0, 0.0), 0, false, false, -1);\n  float tcur = 0.0;\n  bool found = false;\n  float hitT = tMax + 1.0;\n  int hitBox = -1, hitAxis = 0;\n  float hitSign = 0.0;\n\n  for (int iter = 0; iter < uTraceIters; iter++){\n    vec3 p = ro + rd * (tcur + 0.0008);\n    float bestExit = 1e9;\n    int bestBox = -1, bestAxis = 0;\n    float bestSign = 0.0;\n    for (int i = 0; i < uRoomCount; i++){\n      if (insideRoom(p, i)){\n        float te = 1e9; int ax = 0; float sg = 0.0;\n        for (int a = 0; a < 3; a++){\n          float r = rd[a];\n          if (abs(r) < 1e-7) continue;\n          float lim = r > 0.0 ? RMAX[i][a] : RMIN[i][a];\n          float tt = (lim - p[a]) / r;\n          if (tt < te){ te = tt; ax = a; sg = r > 0.0 ? 1.0 : -1.0; }\n        }\n        if (te < bestExit){ bestExit = te; bestBox = i; bestAxis = ax; bestSign = sg; }\n      }\n    }\n    if (bestBox < 0){ if (iter == 0) return false; break; }\n    float exitT = tcur + 0.0008 + bestExit;\n    vec3 pe = ro + rd * (exitT + 0.0015);\n    bool more = false;\n    for (int i = 0; i < uRoomCount; i++){ if (insideRoom(pe, i)){ more = true; break; } }\n    if (more){ tcur = exitT + 0.0015; continue; }\n    found = true; hitT = exitT; hitBox = bestBox; hitAxis = bestAxis; hitSign = bestSign;\n    break;\n  }\n  if (!found || hitT > tMax) return false;\n\n  vec3 n = vec3(0.0);\n  n[hitAxis] = -hitSign;          // surface normal points back into the room\n  h.t = hitT; h.p = ro + rd * hitT; h.n = n; h.obstacle = false;\n  h.sky = openExit(hitBox, hitAxis, hitSign);\n  h.kind = h.sky ? 3 : 1; h.obj = hitBox;\n\n  if (withObs){\n    vec3 on = vec3(0.0); int oi = -1;\n    float ot = h.t;\n    if (hitObstacles(ro, rd, tMax, ot, on, oi)){\n      h.t = ot; h.p = ro + rd * ot; h.n = on; h.obstacle = true; h.sky = false; h.kind = 1; h.obj = 20 + oi;\n    }\n  }\n  return true;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   pool geometry, waves\n   ────────────────────────────────────────────────────────────── */\nfloat poolSDF(vec2 q){\n  vec2 d = abs(q - POOL_C) - POOL_H;\n  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nfloat waveHeight(vec2 p, float t){\n  float h = 0.0;\n  vec2 q = p + vec2(1.7, 4.2);\n  h += 0.020 * sin(dot(q, vec2(0.72, 0.38)) * 1.45 + t * 0.82);\n  h += 0.014 * sin(dot(q, vec2(-0.34, 0.86)) * 2.10 - t * 1.02 + sin(q.x * 0.35 + 0.5) * 0.8);\n  h += 0.007 * sin(dot(q, vec2(0.88, -0.42)) * 3.40 + t * 1.38 + q.y * 0.21);\n\n  vec2 w = q * 1.25 + vec2(t * 0.085, -t * 0.060);\n  w += 0.65 * vec2(sin(w.y * 1.35 + t * 0.33), cos(w.x * 1.25 - t * 0.29));\n  h += (vnoise(w * 1.55) - 0.5) * 0.033;\n\n  vec2 w2 = q * 2.80 + vec2(-t * 0.110, t * 0.085);\n  w2 += 0.45 * vec2(sin(w2.y * 1.7), cos(w2.x * 1.5));\n  h += (vnoise(w2 * 1.25) - 0.5) * 0.012;\n\n  // a soft ring of ripples radiating from the column standing in the pool\n  float dd = length(p - vec2(1.75, -6.91));\n  h += 0.010 * sin(dd * 15.0 - t * 2.4) * exp(-dd * 1.15) * smoothstep(0.3, 0.7, dd);\n  return h;\n}\n\nvec3 waterNormal(vec2 p, float t){\n  float e = 0.028;\n  float h0 = waveHeight(p, t);\n  float hx = waveHeight(p + vec2(e, 0.0), t);\n  float hz = waveHeight(p + vec2(0.0, e), t);\n  return normalize(vec3(-(hx - h0) / e * 1.08, 1.0, -(hz - h0) / e * 1.08));\n}\n\nvec3 puddleNormal(vec2 p){\n  vec3 n = waterNormal(p * 0.72 + vec2(3.1, 7.4), uTime * 0.42);\n  return normalize(vec3(n.x * 0.10, 1.0, n.z * 0.10));\n}\n\nbool traceScene(vec3 ro, vec3 rd, float tMax, bool withWater, out Hit h){\n  bool solid = traceWorld(ro, rd, tMax, true, h);\n  if (withWater && ro.y > WATER_Y + 0.004 && rd.y < -0.0001){\n    float tw = (WATER_Y - ro.y) / rd.y;\n    if (tw > 0.001 && tw < tMax){\n      vec3 pw = ro + rd * tw;\n      if (poolSDF(pw.xz) < 0.0 && (!solid || tw < h.t - 0.002)){\n        h.t = tw; h.p = pw; h.n = waterNormal(pw.xz, uTime);\n        h.obstacle = false; h.sky = false; h.kind = 2; h.obj = 99;\n        return true;\n      }\n    }\n  }\n  return solid;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   caustics - a folded network of focused light for submerged tiles\n   ────────────────────────────────────────────────────────────── */\nfloat causticPattern(vec2 uv, float time){\n  vec2 p = mod(uv * TAU * 0.55 + vec2(0.6, 1.9), TAU) - 250.0;\n  vec2 i = p;\n  float c = 1.0;\n  float inten = 0.0045;\n  float t = time * 0.44;\n  for (int n = 0; n < 4; n++){\n    float tt = t * (1.0 - 3.5 / float(n + 1));\n    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));\n    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));\n  }\n  c /= 4.0;\n  c = 1.17 - pow(c, 1.4);\n  float ca = pow(abs(c), 8.0);\n  return clamp(ca, 0.0, 3.0);\n}\n\n/* ──────────────────────────────────────────────────────────────\n   glazed ceramic tiles: a true, straight-set grid.  Each tile is one\n   rounded square in its own cell — never shifted, never rotated.  A\n   continuous narrow roll-over around all four edges and corners bends\n   the normal outward; the flat face and its curved rim are the same\n   surface, sampled by the same ray-traced reflection / refraction.\n   ────────────────────────────────────────────────────────────── */\nstruct Surface {\n  vec3  albedo;\n  vec3  emission;\n  vec3  N;\n  float rough;\n  float f0;\n  float ao;\n  float wet;\n};\n\nfloat sdRoundRect(vec2 p, vec2 hs, float r){\n  vec2 d = abs(p) - hs + vec2(r);\n  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;\n}\n\nvoid tileLayer(inout Surface s, vec3 gn, vec3 T1, vec3 T2, vec2 uv, float tileSize, int pal, vec2 seed){\n  float groutW  = tileSize * 0.036;\n  float edgeW   = tileSize * 0.044;\n  float cornerR = tileSize * 0.044;\n\n  vec2 g = uv / tileSize;\n  vec2 cell = floor(g);\n  vec2 f = fract(g);\n  vec2 q = (f - 0.5) * tileSize;\n  vec2 hs = vec2(tileSize * 0.5 - groutW * 0.5);\n  float sd = sdRoundRect(q, hs, cornerR);\n\n  float r1 = hash21(cell * 1.73 + seed * 2.3 + float(pal) * 7.7);\n  float r2 = hash21(cell * 2.39 + seed * 3.7 + float(pal) * 5.1 + 9.0);\n\n  /* exposed grout line: recessed, matte, slightly grainy. no tiles are ever cropped or shifted. */\n  if (sd > 0.0){\n    if (pal == 2) s.albedo = lin(0.050, 0.105, 0.140);\n    else if (pal == 3) s.albedo = lin(0.45, 0.445, 0.415);\n    else s.albedo = lin(0.44, 0.43, 0.395);\n    float gnz = vnoise(uv * 46.0 + cell * 2.7);\n    s.albedo *= 0.86 + 0.26 * gnz;\n    s.N = gn;\n    s.rough = 0.84;\n    s.f0 = 0.012;\n    s.ao *= 0.88;\n    s.wet = 0.0;\n    return;\n  }\n\n  /* one continuous surface: flat front face rolls smoothly into all four curved edges */\n  float eps = 0.0024;\n  vec2 gq = vec2(sdRoundRect(q + vec2(eps, 0.0), hs, cornerR) - sd,\n                 sdRoundRect(q + vec2(0.0, eps), hs, cornerR) - sd);\n  gq = normalize(gq + vec2(1e-8));\n  float e = clamp(-sd / edgeW, 0.0, 1.0);\n  float qv = 1.0 - e;\n  /* narrow, true quarter-round: the slope runs all the way to a near-vertical tangent\n     at the very last pixels, instead of flattening into a chamfer-like mirror strip. */\n  float slope = 0.325 * min(3.4, qv * inversesqrt(max(1.0 - qv * qv, 0.0009)));\n  s.N = normalize(gn + (T1 * gq.x + T2 * gq.y) * slope);\n\n  vec3 alb = vec3(0.6);\n  float tr = 0.055;\n\n  if (pal == 0 || pal == 4){             // walls, columns, lintel: one unified ivory\n    alb = lin(0.835, 0.815, 0.735);\n    tr = 0.058;\n  } else if (pal == 1){                  // pool deck: one warm stone tone\n    alb = lin(0.765, 0.728, 0.652);\n    tr = 0.064;\n  } else if (pal == 2){                  // pool: little blue / teal mosaic\n    if (r1 < 0.12) alb = lin(0.075, 0.165, 0.255);\n    else if (r1 < 0.30) alb = lin(0.13, 0.27, 0.365);\n    else if (r1 < 0.50) alb = lin(0.215, 0.40, 0.48);\n    else if (r1 < 0.68) alb = lin(0.34, 0.54, 0.59);\n    else if (r1 < 0.84) alb = lin(0.55, 0.70, 0.70);\n    else if (r1 < 0.935) alb = lin(0.765, 0.81, 0.75);\n    else alb = lin(0.065, 0.12, 0.185);\n    alb *= 0.88 + 0.18 * r2;\n    tr = 0.060 + 0.026 * r2;\n  } else {                               // ceiling: one quiet off-white\n    alb = lin(0.835, 0.825, 0.78);\n    tr = 0.110;\n  }\n\n  float mott = vnoise(uv * 5.3 + cell * 2.1);\n  float speck = vnoise(uv * 27.0 + cell * 7.3);\n  alb *= (0.965 + 0.050 * mott) * (0.985 + 0.028 * speck);\n  /* the pool mosaic keeps its multi-tone palette; all plain tiles share one colour */\n  alb *= pal == 2 ? (0.94 + 0.09 * r1) : (0.992 + 0.016 * r1);\n\n  s.albedo = alb;\n  s.rough = tr + 0.018 * (1.0 - e);\n  s.f0 = pal == 2 ? 0.060 : 0.084;\n  s.ao *= mix(0.88, 1.0, smoothstep(0.0, 0.50, e));\n  s.wet = 0.0;\n}\n\nfloat box2DDist(vec2 q, vec2 mn, vec2 mx){\n  vec2 d = max(max(mn - q, q - mx), 0.0);\n  return length(d);\n}\n\nfloat pillarFootprintDist(vec2 q){\n  float d = box2DDist(q, vec2(1.30, -7.36), vec2(2.20, -6.46));\n  d = min(d, box2DDist(q, vec2(3.79, -8.79), vec2(4.51, -8.07)));\n  d = min(d, box2DDist(q, vec2(3.79, -4.39), vec2(4.51, -3.67)));\n  return d;\n}\n\n/* cheap analytic contact shadows that quietly ground the architecture */\nvoid applyContactAO(inout Surface s, vec3 p, vec3 gn, bool obstacle){\n  float ao = 1.0;\n  if (obstacle){\n    float dBase = p.y > -0.05 ? p.y : 12.0;\n    ao *= mix(0.66, 1.0, smoothstep(0.0, 0.62, dBase));\n  } else if (gn.y > 0.5 && abs(p.y) < 0.08){\n    float dCol = pillarFootprintDist(p.xz);\n    ao *= mix(0.62, 1.0, smoothstep(0.0, 0.55, dCol));\n    if (p.x > -8.8 && p.x < 8.8 && p.z > -12.0 && p.z < 6.4){\n      float dw = min(min(p.x + 8.8, 8.8 - p.x), min(p.z + 12.0, 6.4 - p.z));\n      ao *= mix(0.74, 1.0, smoothstep(0.0, 0.48, dw));\n    }\n  } else if (abs(gn.y) < 0.5){\n    if (p.y > -0.2) ao *= mix(0.70, 1.0, smoothstep(0.0, 0.55, p.y));\n    float ceilH = 4.65;\n    if (p.z > -12.0 && abs(p.x) < 8.8) ceilH = 5.6;\n    else if (p.z < -11.9 && p.x < -3.55) ceilH = 5.6;\n    else if (p.x > 8.55) ceilH = 5.0;\n    else if (p.x < -8.55) ceilH = 4.65;\n    float dTop = ceilH - p.y;\n    ao *= mix(0.78, 1.0, smoothstep(0.0, 0.55, dTop));\n  }\n  s.ao *= ao;\n}\n\nfloat stripFixture(float across, float along, float period, float len, float halfW, float phase){\n  float f = mod(along + phase * period, period);\n  if (abs(across) < halfW + 0.075 && f < len + 0.14){\n    if (abs(across) < halfW && f > 0.07 && f < len + 0.07){\n      float bar = abs(mod(f - 0.07, len * 0.25) - len * 0.125);\n      if (bar > len * 0.095) return 0.5;\n      return 1.0;\n    }\n    return 0.5;\n  }\n  return 0.0;\n}\n\nfloat hallPanelMask(vec2 q, out float localX){\n  localX = 0.0;\n  float row = floor((q.y + 12.0 - 1.8) / 3.6 + 0.5);\n  float dz = q.y - (-10.2 + row * 3.6);\n  float col = floor((q.x + 5.0) / 5.0 + 0.5);\n  float dx = q.x - (-5.0 + col * 5.0);\n  if (row < 0.0 || row > 4.0 || col < 0.0 || col > 2.0) return 0.0;\n  vec2 ad = vec2(abs(dx), abs(dz));\n  if (ad.x < 1.22 && ad.y < 0.30){\n    localX = dx;\n    if (ad.x < 1.13 && ad.y < 0.205){\n      float tube = abs(mod(dx + 1.13, 0.75333) - 0.37667);\n      if (tube > 0.352) return 0.5;\n      return 1.0;\n    }\n    return 0.5;\n  }\n  return 0.0;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   material selection.  Overlays are checked first and return early; the\n   tiled surface then calls tileLayer from exactly one place, so ANGLE/D3D11\n   compiles one copy of the tile shader instead of six.\n   ────────────────────────────────────────────────────────────── */\nSurface materialAt(Hit h, vec3 gn, vec3 rd){\n  Surface s;\n  s.albedo = vec3(0.42); s.emission = vec3(0.0); s.N = gn;\n  s.rough = 0.10; s.f0 = 0.054; s.ao = 1.0; s.wet = 0.0;\n  vec3 p = h.p;\n\n  vec3 T1, T2; vec2 uv;\n  if (abs(gn.y) > 0.5){ T1 = vec3(1.0, 0.0, 0.0); T2 = vec3(0.0, 0.0, 1.0); uv = p.xz; }\n  else if (abs(gn.x) > 0.5){ T1 = vec3(0.0, 0.0, 1.0); T2 = vec3(0.0, 1.0, 0.0); uv = vec2(p.z, p.y); }\n  else { T1 = vec3(1.0, 0.0, 0.0); T2 = vec3(0.0, 1.0, 0.0); uv = vec2(p.x, p.y); }\n\n  float dp = poolSDF(p.xz);\n  bool inPool = dp < 0.0;\n  bool isCeil = gn.y < -0.5;\n  bool isFloor = gn.y > 0.5;\n  float edgeDist = min(min(p.x - (POOL_C.x - POOL_H.x), (POOL_C.x + POOL_H.x) - p.x),\n                       min(p.z - (POOL_C.y - POOL_H.y), (POOL_C.y + POOL_H.y) - p.z));\n  const float WT = 0.46;\n  const float PT = 0.285;\n\n  /* ── ceilings: glowing fluorescent panels, otherwise ceiling tiles ── */\n  if (isCeil){\n    float m = 0.0, lx = 0.0;\n    bool hallCeil = (abs(p.y - 5.6) < 0.14 && p.x > -8.75 && p.x < 8.75 && p.z > -11.95 && p.z < 6.35);\n    if (hallCeil){\n      m = hallPanelMask(p.xz, lx);\n    } else if (p.z < -11.7 && p.x > -2.45 && p.x < 0.85 && p.y < 4.8){\n      m = stripFixture(p.x + 0.8, p.z, 3.2, 1.90, 0.22, 14.0 / 3.2);\n    } else if (p.x > 0.60 && p.x < 11.55 && p.z > -32.1 && p.z < -28.7 && p.y < 4.8){\n      m = stripFixture(p.z + 30.4, p.x, 2.8, 1.40, 0.20, 0.3);\n    } else if (p.x > 8.5 && p.x < 12.3 && p.z > -9.2 && p.z < 0.7 && p.y > 4.8){\n      m = stripFixture(p.x - 10.4, p.z, 3.0, 1.50, 0.22, 0.2);\n    } else if (p.x >= 12.3 && p.x < 17.6 && p.z > -9.2 && p.z < -0.4 && p.y > 4.8){\n      m = stripFixture(p.x - 14.65, p.z, 3.2, 1.60, 0.24, 0.1);\n    } else if (p.x < -8.55 && p.x > -22.1 && p.z > -6.9 && p.z < -3.1 && p.y < 4.8){\n      m = stripFixture(p.z + 5.0, p.x, 3.0, 1.50, 0.22, 0.4);\n    } else if (p.x < -21.7 && p.y < 4.8 && p.z > -8.5 && p.z < -1.3){\n      m = stripFixture(p.z + 4.9, p.x, 3.4, 1.60, 0.24, 0.2);\n    }\n    if (m > 0.25){\n      if (m > 0.75){\n        s.albedo = vec3(0.11, 0.105, 0.09);\n        s.rough = 0.10; s.f0 = 0.05;\n        float fade = hallCeil ? (0.90 + 0.10 * smoothstep(0.0, 0.22, 1.13 - abs(lx))) : 1.0;\n        s.emission = vec3(1.0, 0.935, 0.82) * (hallCeil ? 4.35 : 4.15) * fade;\n      } else {\n        s.albedo = lin(0.18, 0.175, 0.16);\n        s.rough = 0.30; s.f0 = 0.22;\n        s.emission = vec3(0.0);\n      }\n      return s;\n    }\n    /* plain ceiling tile: fall through to the single shared tileLayer call below */\n  }\n\n  /* ── the prism door: five soft columns of coloured glass ── */\n  if (!h.obstacle && gn.z > 0.8 && abs(p.z + 15.0) < 0.06 && p.x > -8.85 && p.x < -3.55){\n    vec2 q = vec2(p.x + 6.2, p.y - 2.33);\n    float sd = sdRoundRect(q, vec2(2.46, 2.17), 0.08);\n    if (sd < 0.055){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.055){\n        float u = clamp((p.x + 8.63) / 4.86, 0.0, 0.9999);\n        float cu = u * 5.0;\n        int bi = int(cu);\n        float uf = fract(cu);\n        vec3 cc = vec3(0.0), cn = vec3(0.0);\n        if (bi == 0){ cc = vec3(0.98, 0.72, 0.055); cn = vec3(0.24, 0.82, 0.38); }\n        else if (bi == 1){ cc = vec3(0.24, 0.82, 0.38); cn = vec3(0.045, 0.52, 0.92); }\n        else if (bi == 2){ cc = vec3(0.045, 0.52, 0.92); cn = vec3(0.44, 0.24, 0.95); }\n        else if (bi == 3){ cc = vec3(0.44, 0.24, 0.95); cn = vec3(0.98, 0.12, 0.54); }\n        else { cc = vec3(0.98, 0.12, 0.54); cn = vec3(0.98, 0.12, 0.54); }\n        vec3 c = mix(cc, cn, 0.16 * uf + 0.84 * smoothstep(0.93, 1.0, uf));\n        float seam = smoothstep(0.90, 1.0, abs(fract(cu) - 0.5) * 2.0);\n        c *= 1.0 - 0.15 * seam;\n        c *= 0.90 + 0.10 * cos((p.y - 2.3) * 1.15);\n        float sill = 1.0 - smoothstep(0.18, 0.35, p.y);\n        c = mix(c, vec3(0.93, 0.88, 0.79) * (0.88 + 0.12 * cc), sill * 0.40);\n        c += vec3(0.11, 0.095, 0.075) * sill;\n        c *= 0.84 + 0.23 * vnoise(vec2(p.x * 1.1 + uTime * 0.04, p.y * 0.55 + 3.3));\n        c += vec3(0.13, 0.105, 0.07) * exp(-p.y * 2.0);\n        c *= 1.0 + 0.020 * sin(uTime * 0.45 + p.y * 1.2 + u * 8.0);\n        s.albedo = vec3(0.03); s.rough = 0.16; s.f0 = 0.04;\n        s.emission = c * 1.34;\n      } else {\n        s.albedo = lin(0.78, 0.775, 0.72);\n        s.rough = 0.07; s.f0 = 0.055; s.ao = 1.0;\n        s.emission = vec3(0.055, 0.053, 0.046);\n      }\n      return s;\n    }\n  }\n\n  /* ── quiet frosted exits at the ends of the extra corridors ── */\n  if (!h.obstacle && gn.z > 0.8 && abs(p.z + 43.5) < 0.05 && p.x > -2.3 && p.x < 0.7 && p.y < 4.5){\n    vec2 q = vec2(p.x + 0.8, p.y - 2.02);\n    float sd = sdRoundRect(q, vec2(1.15, 1.88), 0.34);\n    if (sd < 0.045){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.075){\n        vec3 glow = mix(vec3(1.10, 1.00, 0.85), vec3(1.03, 1.00, 0.93), smoothstep(0.15, 0.95, clamp(p.y / 3.9, 0.0, 1.0))) * 1.60;\n        glow *= 0.92 + 0.08 * smoothstep(0.0, 0.45, abs(q.x));\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05;\n        s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x < -0.8 && abs(p.x - 11.5) < 0.05 && abs(p.z + 30.4) < 1.4 && p.y < 4.5){\n    vec2 q = vec2(p.z + 30.4, p.y - 1.95);\n    float sd = sdRoundRect(q, vec2(0.56, 1.78), 0.46);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.07, 0.96, 0.82), vec3(0.95, 0.985, 0.97), smoothstep(0.10, 0.95, clamp(p.y / 3.7, 0.0, 1.0))) * 1.48;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x < -0.8 && abs(p.x - 17.5) < 0.05 && abs(p.z + 4.75) < 1.8 && p.y < 4.6){\n    vec2 q = vec2(p.z + 4.75, p.y - 2.05);\n    float sd = sdRoundRect(q, vec2(1.38, 1.85), 0.50);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.08, 0.95, 0.80), vec3(0.95, 0.975, 0.95), smoothstep(0.05, 0.95, clamp(p.y / 3.9, 0.0, 1.0))) * 1.36;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x > 0.8 && abs(p.x + 25.0) < 0.05 && abs(p.z + 4.9) < 2.2 && p.y < 4.5){\n    vec2 q = vec2(p.z + 4.9, p.y - 2.0);\n    float sd = sdRoundRect(q, vec2(0.95, 1.75), 0.44);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.07, 0.94, 0.80), vec3(1.0, 0.96, 0.86), smoothstep(0.05, 0.95, clamp(p.y / 3.7, 0.0, 1.0))) * 1.42;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n\n  /* ── one shared tiled-surface call for every remaining pixel ── */\n  int pal; float tsz; vec2 seed; int aoMode;\n  if (h.obstacle){\n    if (inPool && p.y < 0.20){ pal = 2; tsz = PT; seed = vec2(1.3, 5.1); aoMode = 0; }\n    else { pal = 4; tsz = WT; seed = vec2(2.1, 0.9); aoMode = 1; }\n  } else if (isFloor && p.y < -0.10 && inPool){\n    pal = 2; tsz = PT; seed = vec2(1.3, 5.1); aoMode = 2;\n  } else if (isFloor){\n    pal = 1; tsz = WT; seed = vec2(3.7, 2.2); aoMode = 3;\n  } else if (isCeil){\n    pal = 3; tsz = WT; seed = vec2(5.3, 1.7); aoMode = 0;\n  } else {\n    pal = 0; tsz = WT; seed = vec2(7.1, 4.3); aoMode = 4;\n  }\n\n  tileLayer(s, gn, T1, T2, uv, tsz, pal, seed);\n\n  if (aoMode == 2){\n    s.ao *= mix(0.80, 1.0, smoothstep(0.0, 0.34, edgeDist));\n  } else if (aoMode != 0){\n    applyContactAO(s, p, gn, aoMode == 1);\n  }\n  return s;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   lighting\n   ────────────────────────────────────────────────────────────── */\nconst vec3 LPOS[9] = vec3[9](\n  vec3(-4.8, 5.05, -7.8), vec3(-1.8, 5.05, -4.8), vec3(3.2, 5.05, -5.0),\n  vec3(-3.8, 5.05,  1.5), vec3(3.8, 5.05,  2.0),\n  vec3(-0.8, 4.10, -18.0), vec3(-0.8, 4.10, -27.0), vec3(-0.8, 4.10, -36.5),\n  vec3( 6.2, 4.10, -30.4)\n);\nconst vec3 LCOL[9] = vec3[9](\n  vec3(1.0, 0.935, 0.82) * 1.35, vec3(1.0, 0.935, 0.82) * 1.42, vec3(1.0, 0.935, 0.82) * 1.38,\n  vec3(1.0, 0.935, 0.82) * 1.28, vec3(1.0, 0.935, 0.82) * 1.32,\n  vec3(1.0, 0.92, 0.80) * 1.32, vec3(1.0, 0.92, 0.80) * 1.30, vec3(1.0, 0.92, 0.80) * 1.30,\n  vec3(0.86, 0.93, 0.92) * 1.12\n);\n\nbool isUnderwaterPoint(vec3 p){\n  return poolSDF(p.xz) < 0.0 && p.y < WATER_Y - 0.004;\n}\n\n/* soft pastel spill thrown from the prism door across the floor and into the pool.\n   It is a compact analytic light field, fanned to the right exactly the way the doorway\n   paints long coloured rectangles in the reference walkthrough. */\nvec3 prismSpill(vec2 q, float t){\n  float dz = q.y + 12.0;\n  float cx = -6.15 + 0.285 * dz;\n  float hw = max(0.9, 2.00 + 0.115 * dz);\n  float w1 = vnoise(q * 0.85 + vec2(4.3, 1.7)) - 0.5;\n  float w2 = vnoise(q * 3.10 + vec2(1.1, 6.4)) - 0.5;\n  float u = (q.x - cx) / hw + w1 * 0.10 + w2 * 0.035;\n  float m = smoothstep(0.0, 0.075, 1.0 - abs(u));\n  float al = smoothstep(-11.95, -10.55, q.y) * (1.0 - smoothstep(4.2, 6.15, q.y));\n  if (m <= 0.0 || al <= 0.0) return vec3(0.0);\n  float c = clamp(u * 0.5 + 0.5, 0.0, 1.0);\n  vec3 col = mix(vec3(1.0, 0.82, 0.15), vec3(0.62, 0.96, 0.38), smoothstep(0.05, 0.26, c));\n  col = mix(col, vec3(0.14, 0.86, 0.78), smoothstep(0.24, 0.46, c));\n  col = mix(col, vec3(0.30, 0.55, 1.00), smoothstep(0.44, 0.64, c));\n  col = mix(col, vec3(0.66, 0.42, 1.00), smoothstep(0.62, 0.80, c));\n  col = mix(col, vec3(1.00, 0.34, 0.68), smoothstep(0.80, 0.98, c));\n  float pul = 0.94 + 0.06 * sin(t * 0.33 + q.y * 0.27 + u * 2.1);\n  return col * m * al * pul;\n}\n\nvec3 evalDirect(vec3 ro, vec3 rd, Hit h, Surface s, bool under){\n  if (max(max(s.emission.r, s.emission.g), s.emission.b) > 2.0) return s.emission;\n\n  vec3 V = -rd;\n  vec3 col = s.emission;\n  vec3 alb = s.albedo;\n\n  float ca = 1.0;\n  if (under){\n    vec2 cuv = abs(h.n.y) > 0.5 ? h.p.xz : (abs(h.n.x) > 0.5 ? vec2(h.p.z, h.p.y * 0.85) : vec2(h.p.x, h.p.y * 0.85));\n    ca = causticPattern(cuv, uTime);\n  }\n\n  if (under){\n    float caL = ca * 2.2;\n    float c2 = smoothstep(0.08, 0.95, caL);\n    float c3 = min(caL * caL, 1.0);\n    float lit = 0.36 + 0.52 * c2 + 0.22 * c3;\n    col += alb * mix(vec3(0.065, 0.125, 0.145), vec3(0.22, 0.35, 0.38), 0.5 + 0.5 * s.N.y) * s.ao;\n    col += alb * vec3(0.80, 0.94, 0.97) * lit * (0.72 + 0.28 * s.N.y) * s.ao * 0.72;\n    col += alb * prismSpill(h.p.xz, uTime) * (0.58 + 0.32 * c2) * (0.65 + 0.35 * s.N.y) * s.ao * 0.82;\n    return col;\n  }\n\n  vec3 ambUp = vec3(0.32, 0.315, 0.285);\n  vec3 ambDown = vec3(0.045, 0.053, 0.064);\n  col += alb * mix(ambDown, ambUp, 0.5 + 0.5 * s.N.y) * s.ao * 0.31;\n  if (s.N.y < -0.15) col += alb * vec3(0.062, 0.060, 0.05) * s.ao;\n\n  vec3 spec = vec3(0.0);\n  for (int i = 0; i < uLightCount; i++){\n    vec3 dl = LPOS[i] - h.p;\n    float d2 = dot(dl, dl);\n    float att = 1.0 / (1.0 + 0.060 * d2);\n    att *= 1.0 - smoothstep(144.0, 324.0, d2);\n    vec3 L = dl * inversesqrt(d2 + 1e-4);\n    float ndl = max(dot(s.N, L), 0.0);\n    col += alb * LCOL[i] * ndl * att * s.ao * 0.56;\n    vec3 H = normalize(L + V + vec3(1e-5, 0.0, 0.0));\n    float sp = pow(max(dot(s.N, H), 0.0), mix(150.0, 30.0, s.rough));\n    spec += LCOL[i] * sp * ndl * att * s.f0 * 2.2;\n  }\n  col += spec * (0.35 + 0.65 * s.ao);\n\n  if (s.N.y > 0.40 && abs(h.p.y) < 0.085 && h.p.z > -12.3 && h.p.x > -10.5){\n    col += alb * prismSpill(h.p.xz, uTime) * 0.96 * s.ao;\n  }\n  return col;\n}\n\n/* returns the reflected direction and its Fresnel weight for glazed solids */\nbool solidReflection(Surface s, vec3 gn, vec3 rd, out vec3 R, out float F){\n  float NoV = clamp(dot(s.N, -rd), 0.0, 1.0);\n  float graze = pow(1.0 - NoV, 5.0);\n  F = s.f0 + (1.0 - s.f0) * graze * (1.0 + 0.04 * clamp(s.wet, 0.0, 1.0));\n  F *= 1.0 - 0.90 * smoothstep(0.22, 0.72, s.rough);\n  R = vec3(0.0, 1.0, 0.0);\n  if (F < 0.003) return false;\n  /* deterministic, razor-clear mirror direction: no per-pixel / per-frame random\n     normal jitter. That jitter scattered reflections of the ceiling tubes into\n     stippled, blurry specks; a glazed tile should reflect the tubes cleanly. */\n  R = reflect(rd, s.N);\n  /* On the outer roll-over a bent reflection can briefly point below the macro plane.\n     Never collapse it back to the plain flat-face mirror: fold only its normal component\n     back into the room, keeping the bent sideways component from the curved rim. */\n  float rg = dot(R, gn);\n  if (rg < 0.015) R -= gn * (2.0 * (rg - 0.015));\n  R = normalize(R);\n  return true;\n}\n\nfloat waterFresnel(float cosI){\n  return 0.028 + 0.972 * pow(1.0 - clamp(cosI, 0.0, 1.0), 4.6);\n}\n\n/* cheap ambient reflection used only for a water surface seen inside a tile reflection;\n   the wavy pool bottom under it is still traced for real by the queued refraction ray. */\nvec3 waterSheen(vec3 R){\n  float up = clamp(R.y, 0.0, 1.0);\n  vec3 c = mix(vec3(0.16, 0.27, 0.30), vec3(0.50, 0.52, 0.49), smoothstep(0.05, 0.85, up));\n  vec3 L = normalize(vec3(-0.35, 0.78, -0.50));\n  float sp = pow(max(dot(R, L), 0.0), 70.0);\n  c += vec3(1.0, 0.93, 0.82) * sp * 1.3;\n  return c;\n}\n\n/* ──────────────────────────────────────────────────────────────────────────\n   One small ray scheduler for the whole frame.\n   Phase 0 : primary ray (direct light; queues reflection, and for water also refraction).\n   Phase 1 : primary reflection. If that ray lands on the pool, queue its refraction.\n   Phase 2 : refraction through the water surface.\n   There is only ONE traceScene / materialAt / evalDirect call site in the shader,\n   so ANGLE/D3D11 does not have to inline four copies (which froze/link-failed desktop).\n   ────────────────────────────────────────────────────────────────────────── */\nvoid main(){\n  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / (0.5 * uResolution.y);\n  vec3 rd = normalize(uCamBasis * vec3(uv.x, uv.y, uInvTanFov));\n  vec3 ro = uCamPos;\n\n  vec3 acc = vec3(0.0);\n  vec3 q1o = vec3(0.0), q1d = vec3(0.0), q2o = vec3(0.0), q2d = vec3(0.0);\n  float q1w = 0.0, q2w = 0.0;\n  int q1m = 0, q2m = 0;\n  bool q1h = false, q2h = false;\n\n  vec3 roC = ro, rdC = rd;\n  float wtC = 1.0;\n  int modeC = 0;                    // 0 primary, 1 reflection, 2 refraction (below water)\n  float primaryT = 1e9;\n\n  for (int phase = 0; phase < uPhases; phase++){\n    if (phase > 0){\n      if (q1h){ roC = q1o; rdC = q1d; wtC = q1w; modeC = q1m; q1h = false; }\n      else if (q2h){ roC = q2o; rdC = q2d; wtC = q2w; modeC = q2m; q2h = false; }\n      else break;\n    }\n\n    Hit h;\n    bool got = traceScene(roC, rdC, 150.0, true, h);\n    if (phase == 0) primaryT = got ? h.t : 1e9;\n\n    if (!got || h.kind == 3){\n      acc += wtC * vec3(0.085, 0.09, 0.088);\n      continue;\n    }\n\n    if (h.kind == 2){\n      /* water surface hit */\n      vec3 N = h.n;\n      float cosI = clamp(dot(-rdC, N), 0.0, 1.0);\n      float F = waterFresnel(cosI);\n      vec3 R = reflect(rdC, N);\n      if (R.y < 0.012){ R.y = 0.012; R = normalize(R); }\n      vec3 T = refract(rdC, N, 1.0 / 1.333);\n      if (dot(T, T) < 0.1) T = reflect(rdC, N);\n      T = normalize(T);\n\n      if (modeC == 0){\n        /* primary water: real traced reflection + real traced refraction through the surface */\n        q1o = h.p + vec3(0.0, 0.014, 0.0); q1d = R; q1w = wtC * F; q1m = 1; q1h = true;\n        q2o = h.p - vec3(0.0, 0.012, 0.0); q2d = T; q2w = wtC * (1.0 - F); q2m = 2; q2h = true;\n      } else if (modeC == 1){\n        /* a tile reflection ray landed on the pool: wavy refraction is traced in the next\n           phase, with a cheap soft reflection term so the water still reads as water */\n        acc += wtC * F * waterSheen(R);\n        q2o = h.p - vec3(0.0, 0.012, 0.0); q2d = T; q2w = wtC * (1.0 - F); q2m = 2; q2h = true;\n      } else {\n        acc += wtC * vec3(0.03, 0.13, 0.15);\n      }\n      continue;\n    }\n\n    /* opaque surface (tile, grout, light fixture) */\n    Surface s = materialAt(h, h.n, rdC);\n    bool under = (modeC == 2) || isUnderwaterPoint(h.p);\n    vec3 c = evalDirect(roC, rdC, h, s, under);\n    if (modeC == 2){\n      float d = h.t + 0.08;\n      vec3 trans = exp(-d * vec3(0.49, 0.112, 0.082));\n      vec3 scatter = vec3(0.014, 0.205, 0.20) * (1.0 - exp(-d * 0.25));\n      c = c * trans + scatter;\n    }\n    acc += c * wtC;\n\n    if (modeC == 0 && !under){\n      vec3 R; float F;\n      if (solidReflection(s, h.n, rdC, R, F)){\n        q1o = h.p + h.n * 0.012; q1d = R; q1w = wtC * F; q1m = 1; q1h = true;\n      }\n    }\n  }\n\n  vec3 col = acc;\n  if (primaryT < 1e8){\n    float fa = 1.0 - exp(-primaryT * 0.0044);\n    col = mix(col, vec3(0.195, 0.195, 0.185), fa);\n  }\n\n  col = max(col, vec3(0.0));\n#ifdef HDR_BUFFER\n  fragColor = vec4(col, 1.0);\n#else\n  fragColor = vec4(col / (1.0 + col), 1.0);\n#endif\n}\n";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const params = new URLSearchParams(location.search);
+const dom = {
+  canvas: $('#gl'), loader: $('#loader'), loaderNote: $('#loaderNote'), fallback: $('#fallback'), fallbackMsg: $('#fallbackMsg'),
+  brand: $('#brand'), topbar: $('#topbar'), hint: $('#hint'), lockTip: $('#lockTip'), crosshair: $('#crosshair'),
+  status: $('#status'), zoneName: $('#zoneName'), depthVal: $('#depthVal'), fpsVal: $('#fpsVal'),
+  btnTour: $('#btnTour'), btnAudio: $('#btnAudio'), btnQuality: $('#btnQuality'), qualityWrap: $('#qualityWrap'),
+  qualityMenu: $('#qualityMenu'), qualityLabel: $('#qualityLabel'), btnFull: $('#btnFull'), btnReset: $('#btnReset'),
+  btnUI: $('#btnUI'), btnLock: $('#btnLock'), btnRestore: $('#btnRestore'), toast: $('#toast'),
+  joyBase: $('#joyBase'), joyKnob: $('#joyKnob'), touchTip: $('#touchTip')
+};
+
+/* ── world layout mirrored for walking, wading and collision ── */
+const EYE = 1.64;
+const WATER_Y = -0.055;
+const POOL = { x0: -6.6, x1: 2.4, z0: -8.2, z1: 0.8 };
+const START = { x: -2.3, z: 5.1, yaw: -0.10, pitch: -0.065 };
+const ROOMS = [
+  { x0: -8.8, x1: 8.8, z0: -12.0, z1: 6.4 },     // hall
+  { x0: -6.6, x1: 2.4, z0: -8.2, z1: 0.8 },      // pool
+  { x0: -2.4, x1: 0.8, z0: -43.5, z1: -11.8 },   // far corridor
+  { x0: -8.8, x1: -3.6, z0: -15.0, z1: -11.8 },  // prism light alcove
+  { x0: 8.6, x1: 12.2, z0: -9.0, z1: -5.8 },     // side gallery A
+  { x0: 11.8, x1: 17.5, z0: -9.0, z1: -0.5 },    // side gallery back
+  { x0: 8.6, x1: 12.2, z0: -2.7, z1: 0.5 },      // side gallery B
+  { x0: -22.0, x1: -8.6, z0: -6.8, z1: -3.2 },   // left corridor
+  { x0: -25.0, x1: -21.8, z0: -8.4, z1: -1.4 },  // left end room
+  { x0: 0.6, x1: 11.5, z0: -32.0, z1: -28.8 }    // cross corridor
+];
+const TALL_OBSTACLES = [
+  { x0: 1.30, x1: 2.20, z0: -7.36, z1: -6.46 },  // column in pool
+  { x0: 3.79, x1: 4.51, z0: -8.79, z1: -8.07 },
+  { x0: 3.79, x1: 4.51, z0: -4.39, z1: -3.67 }
+];
+const inRect2D = (rm, x, z) => x >= rm.x0 && x <= rm.x1 && z >= rm.z0 && z <= rm.z1;
+
+/* ── application state ─────────────────────────────────────── */
+const state = {
+  quality: 'auto', renderScale: 0.78, targetScale: 0.78, scaleOverride: null, dprOverride: null,
+  effectiveScale: 0.78, ready: false, failed: false, hdr: false, renderer: '', time: 0, timeOffset: Number(params.get('t') || 0),
+  fov: clamp(Number(params.get('fov') || 62), 42, 80) * Math.PI / 180,
+  pos: { x: START.x, z: START.z }, camY: EYE, vel: { x: 0, z: 0 },
+  yaw: START.yaw, pitch: START.pitch, roll: 0,
+  bobPhase: 0, bobAmt: 0,
+  keys: new Set(), pointerLocked: false, drag: null, touchLook: null,
+  touch: { fwd: 0, strafe: 0, joyId: null },
+  tour: false, tourDist: 0, tourHit: false, qualityOpen: false,
+  fpsSmooth: 0, fpsShown: 0, frame: 0, zone: '', lastStatusAt: 0,
+  autoAccum: 0, autoFrames: 0, clean: params.get('clean') === '1' || params.get('ui') === '0',
+  timeAtReady: 0, framesUntilReady: 0, draggingClass: false, audioWanted: false
+};
+
+/* ── GL handles & targets ──────────────────────────────────── */
+let gl = null, vao = null;
+let programs = null;
+let targets = null;
+let glFormat = { internal: null, type: null };
+let layout = { cssW: 0, cssH: 0, cw: 0, ch: 0, sw: 0, sh: 0, bw: 0, bh: 0 };
+
+const VERT_SRC = `#version 300 es
+precision highp float;
+out vec2 vUv;
+void main(){
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const EXTRACT_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform vec2 uSceneTexel;
+uniform float uThreshold;
+uniform float uKnee;
+vec3 decode(vec3 c){
+#ifdef LDR_BUFFER
+  c = min(c, vec3(0.992));
+  return c / max(vec3(1.0) - c, vec3(0.008));
+#else
+  return c;
+#endif
+}
+void main(){
+  vec2 o = uSceneTexel;
+  vec3 c = vec3(0.0);
+  c += texture(uScene, vUv + vec2(-o.x, -o.y)).rgb;
+  c += texture(uScene, vUv + vec2( o.x, -o.y)).rgb;
+  c += texture(uScene, vUv + vec2(-o.x,  o.y)).rgb;
+  c += texture(uScene, vUv + vec2( o.x,  o.y)).rgb;
+  c = decode(c * 0.25);
+  c = min(c, vec3(20.0));
+  float br = max(c.r, max(c.g, c.b));
+  float soft = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);
+  soft = soft * soft / (4.0 * uKnee + 1e-4);
+  float contrib = max(soft, br - uThreshold) / max(br, 1e-4);
+  fragColor = vec4(c * contrib, 1.0);
+}`;
+
+const BLUR_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uStep;
+void main(){
+  vec3 c = texture(uTex, vUv).rgb * 0.227027;
+  c += (texture(uTex, vUv + uStep * 1.384615).rgb + texture(uTex, vUv - uStep * 1.384615).rgb) * 0.316216;
+  c += (texture(uTex, vUv + uStep * 3.230769).rgb + texture(uTex, vUv - uStep * 3.230769).rgb) * 0.070270;
+  fragColor = vec4(max(c, 0.0), 1.0);
+}`;
+
+const COMPOSITE_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform float uExposure;
+uniform float uBloomStrength;
+uniform float uTime;
+uniform float uCA;
+uniform float uGrain;
+uniform float uVignette;
+uniform float uDebug;
+uniform vec2 uSunUv;
+uniform float uSunAmount;
+
+vec3 decode(vec3 c){
+#ifdef LDR_BUFFER
+  c = min(c, vec3(0.992));
+  return c / max(vec3(1.0) - c, vec3(0.008));
+#else
+  return c;
+#endif
+}
+vec3 aces(vec3 x){
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+float hash21(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+void main(){
+  vec2 cc = vUv - 0.5;
+  float r2 = dot(cc, cc);
+  vec2 ca = cc * r2 * uCA;
+  vec3 sR = decode(texture(uScene, vUv + ca).rgb);
+  vec3 sG = decode(texture(uScene, vUv).rgb);
+  vec3 sB = decode(texture(uScene, vUv - ca).rgb);
+  vec3 scene = vec3(sR.r, sG.g, sB.b);
+  vec3 bloom = decode(texture(uBloom, vUv + cc * r2 * 0.012).rgb);
+  if (uDebug > 0.5 && uDebug < 1.5){
+    fragColor = vec4(pow(clamp(bloom * 4.0, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+    return;
+  }
+  vec3 col = scene + bloom * uBloomStrength;
+  if (uSunAmount > 0.002){
+    vec2 delta = (vUv - uSunUv) * 0.72;
+    vec3 rays = vec3(0.0);
+    float wsum = 0.0;
+    for (int i = 0; i < 12; i++){
+      float t = (float(i) + 0.5) / 12.0;
+      vec2 p = vUv - delta * t;
+      float w = 1.0 - t * 0.72;
+      rays += decode(texture(uBloom, p).rgb) * w;
+      wsum += w;
+    }
+    rays /= wsum;
+    col += rays * uSunAmount * vec3(1.0, 0.86, 0.68) * (0.35 + 0.65 * (1.0 - smoothstep(0.0, 0.62, length(cc))));
+  }
+  col *= uExposure;
+  col = aces(col);
+  col = pow(max(col, 0.0), vec3(1.0 / 2.2));
+  float lum0 = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(lum0), col, 1.03);
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.12);
+  col = mix(col, col * vec3(0.985, 1.0, 1.006), (1.0 - smoothstep(0.15, 0.65, lum0)) * 0.20);
+
+  // quiet lens vignette
+  float vg = smoothstep(1.05, 0.28, length(cc * vec2(1.03, 1.12)) * 1.42);
+  col *= mix(0.78, 1.0, vg) * (1.0 - uVignette * 0.06 * (1.0 - vg));
+
+  float gr = hash21(gl_FragCoord.xy + fract(uTime) * vec2(71.3, 29.7)) - 0.5;
+  col += gr * uGrain;
+  col += (hash21(gl_FragCoord.xy + 4.7) - 0.5) / 255.0;
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+const FXAA_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+float luma(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+void main(){
+  vec3 rgbM = texture(uTex, vUv).rgb;
+  float lM = luma(rgbM);
+  vec3 rgbNW = texture(uTex, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
+  vec3 rgbNE = texture(uTex, vUv + vec2( 1.0, -1.0) * uTexel).rgb;
+  vec3 rgbSW = texture(uTex, vUv + vec2(-1.0,  1.0) * uTexel).rgb;
+  vec3 rgbSE = texture(uTex, vUv + vec2( 1.0,  1.0) * uTexel).rgb;
+  float lNW = luma(rgbNW), lNE = luma(rgbNE), lSW = luma(rgbSW), lSE = luma(rgbSE);
+  float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+  float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+  if (lMax - lMin < max(0.0312, lMax * 0.125)){
+    fragColor = vec4(rgbM, 1.0);
+    return;
+  }
+  vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), ((lNW + lSW) - (lNE + lSE)));
+  float dirReduce = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+  float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+  dir = clamp(dir * rcpDirMin, vec2(-8.0), vec2(8.0)) * uTexel;
+  vec3 rgbA = 0.5 * (texture(uTex, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture(uTex, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+  vec3 rgbB = rgbA * 0.5 + 0.25 * (texture(uTex, vUv + dir * -0.5).rgb + texture(uTex, vUv + dir * 0.5).rgb);
+  float lB = luma(rgbB);
+  fragColor = vec4((lB < lMin || lB > lMax) ? rgbA : rgbB, 1.0);
+}`;
+
+/* ── liquid glass UI ───────────────────────────────────────────
+   与《液态玻璃-圆形拖动.html》控制台同一套光学口径：
+   高斯场等值线轮廓 → 质心折射（球透镜径向）→ 线性厚度带 → 三段色散
+   → 普通高斯毛玻璃源 → rim 高光 / 对角高光 / 软投影环 / sat·bright。
+   每个按钮、下拉菜单、底部信息栏都是一块独立的圆角矩形玻璃，共用一张
+   由已渲染场景做高斯模糊得到的全分辨率纹理作为折射源，因此 UI 能真实
+   折射背后的泳池，而不是叠加一层 CSS 磨砂。 */
+const GLASS_MAX = 20;
+const GLASS_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uBlur;
+uniform sampler2D uClear;
+uniform vec2 uResolution;
+uniform float uCssScale;
+uniform float uThickness;
+uniform float uRefraction;
+uniform float uDispersion;
+uniform float uFrost;
+uniform int uCount;
+uniform vec4 uShape[20];
+uniform float uRad[20];
+uniform vec4 uTint[20];
+uniform float uOpacity[20];
+
+const float THRESH = 0.06;
+const float C_R = 2.3720922059;          // sqrt(2·ln(1/0.06))
+const float SHADOW_AMT = 0.100;
+const float HIGHLIGHT = 0.32;
+const float SAT = 1.06, BRIGHT = 1.01;
+
+/* 折射源 = 清晰场景 + 普通高斯毛玻璃的混合：
+   纯模糊会把泳池的细瓷砖格线洗平，折射就只剩低频渐变、看不出扭曲；
+   混入 55% 清晰画面后格线仍在、能被位移场真实弯折，同时保留雾状磨砂。
+   全程普通双线性采样，不用 textureLod 取 mip 层（盒式降采样有马赛克感）。 */
+vec3 sampleBg(vec2 pix){
+  vec2 uv = pix / uResolution;
+  return mix(texture(uClear, uv).rgb, texture(uBlur, uv).rgb, 0.45);
+}
+
+/* 形状度量 q：形状边界处 q=1，内部 q<1，由圆角矩形 SDF 反推 */
+float shapeQ(vec2 d, vec2 hs, float rad){
+  vec2 cc = abs(d) - (hs - vec2(rad));
+  float sd = length(max(cc, vec2(0.0))) - rad + min(max(cc.x, cc.y), 0.0);
+  return max(1.0 + sd / min(hs.x, hs.y), 0.0);
+}
+/* 质心折射：从团块质心（矩形中心）向片元发散，中心趋零不偏折，
+   无直边轴向分区、无 45° 断点，方向场连续 */
+vec2 centroidDir(vec2 p){ return p / max(length(p), 1e-4); }
+
+void main(){
+  vec2 frag = gl_FragCoord.xy;
+  vec3 acc = vec3(0.0);
+  float accA = 0.0;
+
+  for (int i = 0; i < 20; i++){
+    if (i >= uCount) break;
+    vec4 s = uShape[i];
+    vec2 hs = s.zw;
+    float rad = min(uRad[i], min(hs.x, hs.y));
+    vec2 p = frag - s.xy;                    // 屏幕物理像素，矩形中心为 0
+    float q = shapeQ(p, hs, rad);
+    float sum = exp(-0.5 * C_R * C_R * q * q);
+    float aa = max(THRESH * 0.035, 0.7 * fwidth(sum));
+    float mask = smoothstep(THRESH - aa, THRESH + aa, sum);
+    float dLog = log(max(sum, 1e-6) / THRESH);
+    float rimW = max(0.018, 0.7 * fwidth(dLog));
+    /* 只跳过昂贵采样；导数已在上文算好，避免非均匀控制流里求 fwidth */
+    if (q > 1.30) continue;
+    float outerFade = 1.0 - smoothstep(0.995, 1.10, q);
+    vec2 refrDir = centroidDir(p);
+    float minH = min(hs.x, hs.y);
+    /* 厚度线性控制折射带占比；小按钮按物理像素给下限，折射带仍看得见 */
+    float band = clamp(uThickness / 0.32, 0.02, 1.0);
+    band = max(band, min(1.0, 8.0 * uCssScale / max(minH, 1.0)));
+    float qb = clamp(1.0 - (1.0 - clamp(q, 0.0, 1.0)) / band, 0.0, 1.0);
+    float profile = pow(qb, 4.0);
+    /* 位移峰值：大块玻璃按 0.59·min(半尺寸)（与控制台 Lmax 103px / 半尺寸
+       175px 同比例）；按钮这类小玻璃另给 24 CSS px 的绝对下限，否则等比缩小
+       后位移不足以在毛玻璃源上形成可见折射。 */
+    float Lmax = max(0.59 * minH, 24.0 * uCssScale) * (uRefraction / 0.75);
+    float L = min(Lmax * profile, 1.24 * minH + 18.0 * uCssScale);
+    float dRatio = (uDispersion / 360.0) * (1.0 + 0.45 * uFrost);
+    vec3 c = vec3(
+      sampleBg(frag - refrDir * L * (1.0 + dRatio)).r,
+      sampleBg(frag - refrDir * L).g,
+      sampleBg(frag - refrDir * L * (1.0 - dRatio)).b);
+    float lum = dot(c, vec3(0.213, 0.715, 0.072));
+    c = mix(vec3(lum), c, SAT) * BRIGHT;
+    /* 每块玻璃自己的烟熏染色：中心略浓、边缘清透，保证文字可读 */
+    float inner = 1.0 - smoothstep(0.0, 0.62, q);
+    float tintA = clamp(uTint[i].a * (1.0 + 0.60 * inner), 0.0, 0.82);
+    c = mix(c, uTint[i].rgb, tintA);
+    /* 边缘亮带由 dLog 定义，落在轮廓内约 0.5% 处 */
+    float rim = exp(-pow((dLog - 0.030) / rimW, 2.0)) * outerFade;
+    float hlDir = 0.55 + 0.45 * abs(dot(refrDir, normalize(vec2(0.7071, -0.7071))));
+    c += vec3(1.0, 0.98, 0.94) * rim * hlDir * HIGHLIGHT * mask;
+    c = clamp(c, 0.0, 1.0);
+    float grain = fract(sin(dot(frag, vec2(12.9898, 78.233))) * 43758.5453);
+    c += (grain - 0.5) * 0.006;
+    /* 轮廓外软投影环：透明叠加层只输出 alpha，不重复铺一遍背景 */
+    float shadowRing = exp(-pow((dLog + 0.35) / 0.48, 2.0));
+    float shadow = SHADOW_AMT * shadowRing * (1.0 - mask);
+    float aBase = clamp(mask + shadow, 0.0, 1.0);
+    vec3 col = mix(vec3(0.02, 0.03, 0.05), c, mask / max(aBase, 1e-4));
+    float alpha = aBase * uOpacity[i];
+    if (alpha > 0.0001){
+      float oldA = accA * (1.0 - alpha);
+      float newA = alpha + oldA;
+      acc = (col * alpha + acc * oldA) / max(newA, 1e-5);
+      accA = newA;
+    }
+  }
+  if (accA < 0.001) discard;
+  fragColor = vec4(acc, accA);
+}`;
+
+const PRESETS = {
+  auto:     { label: '自动', dpr: 1.0,  scale: 0.68, minScale: 0.40, maxScale: 0.95, maxPixels: 1250000, dynamic: true },
+  ultra:    { label: '电影', dpr: 2.0,  scale: 1.0,  maxPixels: 2600000, dynamic: false },
+  high:     { label: '高',   dpr: 1.5,  scale: 0.85, maxPixels: 1700000, dynamic: false },
+  balanced: { label: '平衡', dpr: 1.0,  scale: 0.68, maxPixels: 1050000, dynamic: false },
+  low:      { label: '流畅', dpr: 1.0,  scale: 0.48, maxPixels: 620000,  dynamic: false }
+};
+
+function showFatal(message){
+  state.failed = true;
+  dom.loader.classList.add('error');
+  dom.loaderNote.textContent = message;
+  dom.fallback.style.display = 'flex';
+  dom.fallbackMsg.textContent = message;
+  dom.loader.classList.remove('ready');
+  console.error('[POOLROOMS]', message);
+}
+
+function compileShader(type, src, label){
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+    const log = gl.getShaderInfoLog(sh) || 'unknown compile error';
+    gl.deleteShader(sh);
+    throw new Error(`${label}: ${log}`);
+  }
+  return sh;
+}
+
+function makeProgram(vsSrc, fsSrc, label){
+  const vs = compileShader(gl.VERTEX_SHADER, vsSrc, label + '.vert');
+  const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc, label + '.frag');
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  gl.deleteShader(vs); gl.deleteShader(fs);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){
+    const log = gl.getProgramInfoLog(prog) || 'unknown link error';
+    gl.deleteProgram(prog);
+    throw new Error(`${label}: ${log}`);
+  }
+  const u = {};
+  const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++){
+    const info = gl.getActiveUniform(prog, i);
+    if (!info) continue;
+    const name = info.name.replace(/\[0\]$/, '');
+    u[name] = gl.getUniformLocation(prog, info.name);
+  }
+  return { prog, u };
+}
+
+function addDefineAfterVersion(src, define){
+  return src.replace('#version 300 es', '#version 300 es\n' + define);
+}
+
+function createTarget(w, h, ldr = false){
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  const ifmt = ldr ? gl.RGBA8 : glFormat.internal;
+  const itype = ldr ? gl.UNSIGNED_BYTE : glFormat.type;
+  gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, gl.RGBA, itype, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return { tex, fbo, w, h };
+}
+
+function disposeTargets(){
+  if (!targets) return;
+  for (const k of ['scene', 'bloomA', 'bloomB', 'ldr', 'glassA', 'glassB']){
+    const t = targets[k];
+    if (!t) continue;
+    gl.deleteFramebuffer(t.fbo); gl.deleteTexture(t.tex);
+  }
+  targets = null;
+}
+
+function initGL(){
+  let ctx;
+  try {
+    ctx = dom.canvas.getContext('webgl2', {
+      antialias: false, alpha: false, depth: false, stencil: false,
+      powerPreference: 'high-performance', premultipliedAlpha: false, preserveDrawingBuffer: false
+    });
+  } catch (err) { ctx = null; }
+  if (!ctx){
+    showFatal('这个浏览器没有可用的 WebGL 2 渲染环境。请用较新的 Chrome / Edge / Firefox / Safari 打开，并在浏览器设置中启用硬件加速。');
+    return false;
+  }
+  gl = ctx;
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  state.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  const extF = gl.getExtension('EXT_color_buffer_float');
+  const extH = gl.getExtension('EXT_color_buffer_half_float');
+  gl.getExtension('OES_texture_float_linear');
+  let wantHDR = !!(extF || extH);
+  if (params.get('ldr') === '1') wantHDR = false;
+
+  // Create a tiny test target first to make sure float render targets really work.
+  if (wantHDR){
+    glFormat = { internal: gl.RGBA16F, type: gl.HALF_FLOAT };
+    const test = createTarget(4, 4);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) wantHDR = false;
+    gl.deleteFramebuffer(test.fbo); gl.deleteTexture(test.tex);
+  }
+  if (!wantHDR) glFormat = { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE };
+  state.hdr = wantHDR;
+
+  let sceneSrc = addDefineAfterVersion(SCENE_FRAG, wantHDR ? '#define HDR_BUFFER 1' : '');
+  let extractSrc = EXTRACT_FRAG, compositeSrc = COMPOSITE_FRAG;
+  if (!wantHDR){
+    extractSrc = addDefineAfterVersion(extractSrc, '#define LDR_BUFFER 1');
+    compositeSrc = addDefineAfterVersion(compositeSrc, '#define LDR_BUFFER 1');
+  }
+
+  try {
+    programs = {
+      scene: makeProgram(VERT_SRC, sceneSrc, 'scene'),
+      extract: makeProgram(VERT_SRC, extractSrc, 'bloom-extract'),
+      blur: makeProgram(VERT_SRC, BLUR_FRAG, 'bloom-blur'),
+      composite: makeProgram(VERT_SRC, compositeSrc, 'composite'),
+      fxaa: makeProgram(VERT_SRC, FXAA_FRAG, 'fxaa')
+    };
+    try {
+      programs.glass = makeProgram(VERT_SRC, GLASS_FRAG, 'liquid-glass');
+      document.body.classList.add('glass-ready');
+    } catch (glassErr){
+      programs.glass = null;
+      console.warn('[POOLROOMS] liquid glass unavailable', glassErr);
+    }
+  } catch (err){
+    console.error(err);
+    showFatal('着色器未能通过编译，场景暂时无法点亮。\n' + String(err.message || err).slice(0, 1500));
+    return false;
+  }
+
+  vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  targets = null;
+  return true;
+}
+
+function resize(force = false){
+  if (!gl || !programs) return;
+  const cssW = Math.max(1, dom.canvas.clientWidth || window.innerWidth);
+  const cssH = Math.max(1, dom.canvas.clientHeight || window.innerHeight);
+  const preset = PRESETS[state.quality] || PRESETS.auto;
+  const rawDpr = window.devicePixelRatio || 1;
+  const baseDpr = preset.dynamic ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, preset.dpr);
+  const dpr = state.dprOverride != null ? clamp(state.dprOverride, 0.5, 3) : baseDpr;
+  let cw = Math.max(320, Math.round(cssW * dpr));
+  let ch = Math.max(200, Math.round(cssH * dpr));
+  const canvasCap = 3400000;
+  if (cw * ch > canvasCap){
+    const k = Math.sqrt(canvasCap / (cw * ch)); cw = Math.round(cw * k); ch = Math.round(ch * k);
+  }
+  if (force || dom.canvas.width !== cw || dom.canvas.height !== ch){
+    dom.canvas.width = cw; dom.canvas.height = ch;
+  }
+  let scale = state.scaleOverride != null ? state.scaleOverride : state.renderScale;
+  scale = clamp(scale, 0.25, 1.0);
+  let sw = Math.max(280, Math.round(cw * scale));
+  let sh = Math.max(170, Math.round(ch * scale));
+  if (sw * sh > preset.maxPixels){
+    const k = Math.sqrt(preset.maxPixels / (sw * sh)); sw = Math.max(280, Math.round(sw * k)); sh = Math.max(170, Math.round(sh * k));
+  }
+  const bw = Math.max(2, Math.ceil(sw / 4)), bh = Math.max(2, Math.ceil(sh / 4));
+  const changed = !targets || sw !== targets.sw || sh !== targets.sh || bw !== targets.bw || bh !== targets.bh || cw !== targets.cw || ch !== targets.ch;
+  if (changed){
+    disposeTargets();
+    targets = {
+      sw, sh, bw, bh, cw, ch,
+      scene: createTarget(sw, sh), bloomA: createTarget(bw, bh), bloomB: createTarget(bw, bh),
+      ldr: createTarget(cw, ch, true),
+      /* 液态玻璃 UI 的普通高斯毛玻璃源：全分辨率两趟可分离模糊，
+         玻璃折射采样落在这张雾状纹理上（不使用 mip 盒式降采样） */
+      glassA: createTarget(cw, ch, true), glassB: createTarget(cw, ch, true)
+    };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  layout = { cssW, cssH, cw, ch, sw, sh, bw, bh };
+  state.effectiveScale = sw / cw;
+}
+
+function resetTargets(){
+  disposeTargets();
+  resize(true);
+}
+
+/* ── camera & movement helpers ─────────────────────────────── */
+function insidePoolXZ(x, z){ return x > POOL.x0 && x < POOL.x1 && z > POOL.z0 && z < POOL.z1; }
+function groundAt(x, z){
+  if (!insidePoolXZ(x, z)) return 0.0;
+  if (x < -5.78) return -0.82;          // first broad submerged step
+  if (x < -5.02) return -1.19;          // second step
+  return -1.58;                         // pool floor
+}
+function eyeForGround(g){
+  const inPool = g < -0.01;
+  let e = g + EYE;
+  if (inPool) e = Math.max(e, WATER_Y + 0.72);
+  return e;
+}
+function canStand(x, z){
+  const r = 0.235;
+  for (let i = 0; i < 8; i++){
+    const a = i * Math.PI / 4;
+    const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    let ok = false;
+    for (let k = 0; k < ROOMS.length; k++){
+      const rm = ROOMS[k];
+      if (px >= rm.x0 + 0.01 && px <= rm.x1 - 0.01 && pz >= rm.z0 + 0.01 && pz <= rm.z1 - 0.01){ ok = true; break; }
+    }
+    if (!ok) return false;
+  }
+  for (let k = 0; k < TALL_OBSTACLES.length; k++){
+    const o = TALL_OBSTACLES[k];
+    if (x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r) return false;
+  }
+  return true;
+}
+function cross3(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function dot3(a, b){ return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function normalize3(a){ const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function cameraBasis(yaw, pitch, roll){
+  const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const f = [sy * cp, sp, -cy * cp];
+  let r = [cy, 0, sy];
+  let u = normalize3(cross3(r, f));
+  if (roll){
+    const cr = Math.cos(roll), sr = Math.sin(roll);
+    const r2 = [r[0] * cr + u[0] * sr, r[1] * cr + u[1] * sr, r[2] * cr + u[2] * sr];
+    const u2 = [u[0] * cr - r[0] * sr, u[1] * cr - r[1] * sr, u[2] * cr - r[2] * sr];
+    r = r2; u = u2;
+  }
+  return new Float32Array([r[0], r[1], r[2], u[0], u[1], u[2], f[0], f[1], f[2]]);
+}
+
+/* ── slow drifting orbit around the pool ───────────────────── */
+const TOUR_PTS = [
+  [6.1, 4.6], [6.86, 2.1], [6.35, -1.0], [5.98, -4.4], [5.88, -7.7], [4.25, -9.95],
+  [1.15, -9.95], [-2.15, -10.05], [-5.0, -9.8], [-7.15, -8.55], [-7.45, -5.45],
+  [-7.42, -2.0], [-7.28, 1.2], [-5.85, 3.78], [-3.15, 4.6], [-0.2, 4.42], [2.75, 4.58], [4.55, 5.48]
+];
+const tour = { path: [], cum: [], total: 0 };
+function catmull(p0, p1, p2, p3, t){
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+function buildTour(){
+  const n = TOUR_PTS.length, samples = 760;
+  let prev = null, total = 0;
+  for (let i = 0; i <= samples; i++){
+    const u = (i / samples) * n, k = Math.floor(u) % n, t = u - Math.floor(u);
+    const p0 = TOUR_PTS[(k - 1 + n) % n], p1 = TOUR_PTS[k], p2 = TOUR_PTS[(k + 1) % n], p3 = TOUR_PTS[(k + 2) % n];
+    const x = catmull(p0[0], p1[0], p2[0], p3[0], t), z = catmull(p0[1], p1[1], p2[1], p3[1], t);
+    if (prev) total += Math.hypot(x - prev.x, z - prev.z);
+    const item = { x, z, d: total };
+    tour.path.push(item); tour.cum.push(total); prev = item;
+  }
+  tour.total = total;
+}
+function tourSample(dist){
+  const total = tour.total;
+  let d = ((dist % total) + total) % total;
+  const path = tour.path;
+  let lo = 0, hi = path.length - 1;
+  while (lo < hi - 1){ const mid = (lo + hi) >> 1; if (path[mid].d <= d) lo = mid; else hi = mid; }
+  const a = path[lo], b = path[hi];
+  const t = (b.d - a.d) > 1e-6 ? (d - a.d) / (b.d - a.d) : 0;
+  return { x: lerp(a.x, b.x, t), z: lerp(a.z, b.z, t) };
+}
+function nearestTourDist(x, z){
+  let best = 0, bd = 1e9;
+  for (let i = 0; i < tour.path.length; i += 2){
+    const p = tour.path[i], d = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z);
+    if (d < bd){ bd = d; best = i; }
+  }
+  return tour.path[best].d;
+}
+function updateTour(dt){
+  state.tourDist = (state.tourDist + dt * 0.64) % tour.total;
+  const p = tourSample(state.tourDist);
+  state.pos.x = p.x; state.pos.z = p.z;
+  state.vel.x = 0; state.vel.z = 0;
+  state.bobAmt = 0;
+  state.camY = EYE + 0.032 * Math.sin(state.tourDist * 0.62);
+  const lx = -2.1 + Math.sin(state.tourDist * 0.105) * 0.92;
+  const lz = -3.7 + Math.cos(state.tourDist * 0.083) * 0.78;
+  const ly = 0.12 + Math.sin(state.tourDist * 0.14) * 0.12;
+  const dx = lx - p.x, dz = lz - p.z;
+  state.yaw = Math.atan2(dx, -dz);
+  state.pitch = clamp(Math.atan2(ly - state.camY, Math.hypot(dx, dz)), -0.48, 0.22);
+  state.roll = Math.sin(state.tourDist * 0.46) * 0.0055;
+}
+function setTour(on, quiet = false){
+  if (on === state.tour) return;
+  state.tour = on;
+  dom.btnTour.classList.toggle('on', on);
+  if (on){
+    if (!tour.path.length) buildTour();
+    state.tourDist = nearestTourDist(state.pos.x, state.pos.z);
+    state.roll = 0;
+    dom.qualityWrap.classList.remove('open'); state.qualityOpen = false; dom.btnQuality.setAttribute('aria-expanded', 'false');
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (!quiet) showToast('环绕漫游 · 正在沿池畔缓缓移动');
+  } else {
+    if (!quiet) showToast('已回到自由行走');
+    state.roll = 0;
+  }
+}
+function resetView(){
+  setTour(false, true);
+  state.pos.x = START.x; state.pos.z = START.z; state.yaw = START.yaw; state.pitch = START.pitch;
+  state.vel.x = 0; state.vel.z = 0; state.camY = EYE; state.bobAmt = 0; state.roll = 0;
+  showToast('回到池畔的入口');
+}
+
+function updatePlayer(dt){
+  const k = state.keys;
+  let fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+  let strafe = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
+  fwd += state.touch.fwd;
+  strafe += state.touch.strafe;
+  const mag = Math.hypot(fwd, strafe);
+  if (mag > 1){ fwd /= mag; strafe /= mag; }
+  const moving = Math.abs(fwd) + Math.abs(strafe) > 0.04;
+
+  if (state.tour){
+    if (moving){ setTour(false, true); }
+    else { updateTour(dt); return; }
+  }
+
+  const shift = k.has('ShiftLeft') || k.has('ShiftRight');
+  const inWater = insidePoolXZ(state.pos.x, state.pos.z);
+  const ground = groundAt(state.pos.x, state.pos.z);
+  const maxSpeed = (shift ? 5.1 : 2.85) * (inWater ? (ground < -1.3 ? 0.60 : 0.72) : 1.0);
+  const sy = Math.sin(state.yaw), cy = Math.cos(state.yaw);
+  let tvx = 0, tvz = 0;
+  if (moving){
+    tvx = (sy * fwd + cy * strafe) * maxSpeed;
+    tvz = (-cy * fwd + sy * strafe) * maxSpeed;
+  }
+  const accel = 1 - Math.exp(-dt * (moving ? 9.0 : 11.0));
+  state.vel.x += (tvx - state.vel.x) * accel;
+  state.vel.z += (tvz - state.vel.z) * accel;
+  const vmag = Math.hypot(state.vel.x, state.vel.z);
+  if (vmag > 0.001){
+    const sub = Math.max(1, Math.ceil(vmag * dt / 0.11));
+    for (let s = 0; s < sub; s++){
+      const dx = state.vel.x * dt / sub, dz = state.vel.z * dt / sub;
+      const nx = state.pos.x + dx, nz = state.pos.z + dz;
+      if (canStand(nx, nz)){ state.pos.x = nx; state.pos.z = nz; }
+      else if (canStand(nx, state.pos.z)){ state.pos.x = nx; state.vel.z *= 0.55; }
+      else if (canStand(state.pos.x, nz)){ state.pos.z = nz; state.vel.x *= 0.55; }
+      else { state.vel.x *= 0.25; state.vel.z *= 0.25; break; }
+    }
+  }
+
+  const gNow = groundAt(state.pos.x, state.pos.z);
+  const targetY = eyeForGround(gNow);
+  state.camY += (targetY - state.camY) * (1 - Math.exp(-dt * 4.6));
+  const planar = Math.hypot(state.vel.x, state.vel.z);
+  const targetBob = clamp(planar / 3.0, 0, 1);
+  state.bobAmt += (targetBob - state.bobAmt) * (1 - Math.exp(-dt * 6.0));
+  state.bobPhase += dt * (4.4 + planar * 1.5);
+  state.roll += (0 - state.roll) * (1 - Math.exp(-dt * 8.0));
+}
+
+/* ── HUD status ────────────────────────────────────────────── */
+function zoneAt(x, z){
+  if (z < -12.05 && x < -3.55) return { name: '棱镜龛 · 彩色光门', id: 'prism' };
+  if (z < -12.0 && x > -2.5 && x < 0.9) return { name: '长廊 · 尽头的门', id: 'corridor' };
+  if (z < -28.7 && z > -32.1 && x > 0.55) return { name: '横廊 · 尽头的光', id: 'cross' };
+  if (x > 8.5) return { name: '侧厅 · 回声', id: 'side' };
+  if (x < -8.5) return { name: '左廊 · 水迹', id: 'left' };
+  if (insidePoolXZ(x, z)) return { name: '泳池 · 齐腰的水光', id: 'pool' };
+  return { name: '中庭 · 池畔', id: 'hall' };
+}
+function updateStatus(force = false){
+  const now = performance.now();
+  if (!force && now - state.lastStatusAt < 180) return;
+  state.lastStatusAt = now;
+  const zn = zoneAt(state.pos.x, state.pos.z);
+  if (zn.id !== state.zone){
+    state.zone = zn.id;
+    dom.zoneName.textContent = zn.name;
+  }
+  const g = groundAt(state.pos.x, state.pos.z);
+  const depth = insidePoolXZ(state.pos.x, state.pos.z) ? Math.max(0, WATER_Y - g) : 0;
+  dom.depthVal.textContent = depth > 0.02 ? depth.toFixed(2) : '0.00';
+  dom.fpsVal.textContent = state.fpsShown > 0 ? String(Math.min(240, Math.round(state.fpsShown))) : '--';
+  dom.zoneName.style.color = 'rgba(245,236,214,.92)';
+}
+
+let toastTimer = 0;
+function showToast(text, ms = 2400){
+  dom.toast.textContent = text;
+  dom.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => dom.toast.classList.remove('show'), ms);
+}
+
+function toggleClean(force){
+  state.clean = force != null ? force : !state.clean;
+  document.body.classList.toggle('clean', state.clean);
+  if (state.clean){
+    if (document.pointerLockElement) document.exitPointerLock();
+    showToast('界面已隐藏 · 按 H 恢复', 1900);
+  } else {
+    showToast('界面已恢复', 1300);
+  }
+}
+
+/* ── quality, resize, UI wiring ────────────────────────────── */
+function qualityLabel(q){ return (PRESETS[q] || PRESETS.auto).label; }
+function updateQualityUI(){
+  dom.qualityLabel.textContent = qualityLabel(state.quality);
+  $$('#qualityMenu button[data-q]').forEach(b => b.classList.toggle('sel', b.dataset.q === state.quality));
+  dom.btnQuality.classList.toggle('on', state.quality !== 'auto');
+}
+function applyQuality(q){
+  if (!PRESETS[q]) q = 'auto';
+  state.quality = q;
+  const preset = PRESETS[q];
+  state.renderScale = preset.scale; state.targetScale = preset.scale;
+  state.autoAccum = 0; state.autoFrames = 0;
+  updateQualityUI();
+  resize(true);
+}
+function openQuality(open){
+  state.qualityOpen = open;
+  dom.qualityWrap.classList.toggle('open', open);
+  dom.btnQuality.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function requestLock(){
+  if (!dom.canvas.requestPointerLock){ showToast('当前浏览器不支持鼠标锁定 · 拖动画面仍可环视'); return; }
+  try {
+    const p = dom.canvas.requestPointerLock();
+    if (p && p.catch) p.catch(() => showToast('鼠标未能锁定 · 直接按住画面拖动也能环视'));
+  } catch (err) { showToast('鼠标未能锁定 · 直接按住画面拖动也能环视'); }
+}
+function toggleFullscreen(){
+  if (!document.fullscreenElement){
+    const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    if (p && p.catch) p.catch(() => showToast('这个窗口暂时不允许全屏'));
+  } else if (document.exitFullscreen) document.exitFullscreen();
+}
+function saveSnapshot(){
+  try {
+    renderFrame(state.time, true);
+    dom.canvas.toBlob(blob => {
+      if (!blob){ showToast('截图没有成功，再试一次？'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+      a.download = `poolrooms-${stamp}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      showToast('已保存当前画面 · PNG');
+    }, 'image/png');
+  } catch (err){ showToast('截图没有成功：' + (err.message || err)); }
+}
+
+/* ── procedural soundscape: water, fluorescent hum, sparse drips ── */
+class Soundscape {
+  constructor(){ this.ctx = null; this.master = null; this.on = false; this.dripTimer = 0; this.reverb = null; this.waterGain = null; this.waterBase = 0.12; }
+  ensure(){
+    if (this.ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    const ctx = new AC();
+    this.ctx = ctx;
+    const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    this.master = master;
+
+    // dark room reverb
+    const irLen = Math.floor(ctx.sampleRate * 3.4);
+    const ir = ctx.createBuffer(2, irLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++){
+      const d = ir.getChannelData(ch); let last = 0;
+      for (let i = 0; i < irLen; i++){
+        const n = Math.random() * 2 - 1; last = last * 0.86 + n * 0.14;
+        d[i] = last * Math.pow(1 - i / irLen, 2.6) * 0.55;
+      }
+    }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    const wet = ctx.createGain(); wet.gain.value = 0.42;
+    conv.connect(wet).connect(master); this.reverb = conv;
+
+    // 6 seconds of soft stereo water noise
+    const nLen = Math.floor(ctx.sampleRate * 6.0);
+    const nb = ctx.createBuffer(2, nLen, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++){
+      const dat = nb.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < nLen; i++){
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
+        dat[i] = (b0 + b1 + b2 + w * 0.1848) * 0.18;
+      }
+    }
+    // seamless-ish loop: crossfade the first and last 0.15s
+    for (let ch = 0; ch < 2; ch++){
+      const dat = nb.getChannelData(ch), xf = Math.floor(ctx.sampleRate * 0.15);
+      for (let i = 0; i < xf; i++){ const t = i / xf; dat[i] = dat[i] * t + dat[nLen - xf + i] * (1 - t); }
+    }
+
+    const mkNoise = (filterType, freq, q, gainBase, pan, lfoRate, lfoDepth) => {
+      const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true;
+      const flt = ctx.createBiquadFilter(); flt.type = filterType; flt.frequency.value = freq; flt.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = gainBase;
+      src.connect(flt).connect(g);
+      if (ctx.createStereoPanner){ const pn = ctx.createStereoPanner(); pn.pan.value = pan; g.connect(pn).connect(master); }
+      else g.connect(master);
+      if (lfoRate){
+        const lfo = ctx.createOscillator(); lfo.frequency.value = lfoRate;
+        const depth = ctx.createGain(); depth.gain.value = lfoDepth;
+        lfo.connect(depth).connect(g.gain); lfo.start();
+      }
+      src.start();
+      return g;
+    };
+    this.waterGain = mkNoise('lowpass', 520, 0.55, 0.085, -0.15, 0.13, 0.026);
+    mkNoise('bandpass', 1180, 0.7, 0.028, 0.28, 0.21, 0.014);
+    mkNoise('bandpass', 2450, 0.8, 0.010, -0.3, 0.34, 0.007);
+    mkNoise('highpass', 6200, 0.5, 0.004, 0, 0, 0);
+
+    // distant fluorescent hum + low room tone
+    const hum = ctx.createGain(); hum.gain.value = 0.020; hum.connect(master);
+    [[50, 0.55], [100, 0.45], [150, 0.16], [300, 0.05]].forEach(([hz, g], idx) => {
+      const o = ctx.createOscillator(); o.type = idx === 2 ? 'triangle' : 'sine'; o.frequency.value = hz + (Math.random() - 0.5) * 0.10;
+      const gg = ctx.createGain(); gg.gain.value = g; o.connect(gg).connect(hum); o.start();
+    });
+    const low = ctx.createGain(); low.gain.value = 0.040; low.connect(master);
+    [[43.65, 0.62], [65.41, 0.26], [87.31, 0.12]].forEach(([hz, g]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = hz;
+      const gg = ctx.createGain(); gg.gain.value = g; o.connect(gg).connect(low); o.start();
+    });
+    this.bed = { nb, hum, low };
+    return true;
+  }
+  scheduleDrip(){
+    clearTimeout(this.dripTimer);
+    if (!this.on || !this.ctx) return;
+    const delay = 2600 + Math.random() * 5200;
+    this.dripTimer = setTimeout(() => {
+      if (!this.on || !this.ctx) return;
+      this.drip();
+      this.scheduleDrip();
+    }, delay);
+  }
+  drip(){
+    const ctx = this.ctx, now = ctx.currentTime;
+    const pan = (Math.random() - 0.5) * 1.4;
+    const dest = ctx.createGain(); dest.gain.value = 0.85;
+    let out = dest;
+    if (ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = pan; dest.connect(p); out = p; }
+    const dry = ctx.createGain(); dry.gain.value = 0.30; out.connect(dry).connect(this.master);
+    out.connect(this.reverb);
+    const f0 = 760 + Math.random() * 820;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0 * 0.82, now);
+    o.frequency.exponentialRampToValueAtTime(f0 * 1.35, now + 0.055);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.90, now + 0.17);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.065, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    o.connect(g).connect(dest); o.start(now); o.stop(now + 0.28);
+    const o2 = ctx.createOscillator(); o2.type = 'sine';
+    o2.frequency.setValueAtTime(f0 * 0.42, now + 0.035);
+    o2.frequency.exponentialRampToValueAtTime(f0 * 0.25, now + 0.11);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, now + 0.035);
+    g2.gain.exponentialRampToValueAtTime(0.030, now + 0.05);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.20);
+    o2.connect(g2).connect(dest); o2.start(now + 0.035); o2.stop(now + 0.24);
+  }
+  async setEnabled(on){
+    if (on && !this.ensure()){ showToast('这个浏览器不支持 WebAudio 声景'); return false; }
+    this.on = on;
+    if (!this.ctx) return false;
+    const t = this.ctx.currentTime;
+    const target = on ? 0.62 : 0.0001;
+    this.master.gain.cancelScheduledValues(t);
+    this.master.gain.setTargetAtTime(target, t, 0.35);
+    if (on){
+      try {
+        if (this.ctx.state !== 'running'){
+          const p = this.ctx.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } catch (err){}
+      this.scheduleDrip();
+    } else {
+      clearTimeout(this.dripTimer);
+    }
+    return true;
+  }
+}
+const sound = new Soundscape();
+async function toggleAudio(){
+  const want = !sound.on;
+  const ok = await sound.setEnabled(want);
+  if (!ok) return;
+  dom.btnAudio.classList.toggle('on', want);
+  const small = dom.btnAudio.querySelector('small');
+  if (small) small.textContent = want ? '开' : '关';
+  showToast(want ? '环境声景已开启 · 水声、灯管低鸣与偶尔的滴水' : '环境声景已关闭', 2200);
+}
+
+/* ── frame rendering ───────────────────────────────────────── */
+function bindTex(unit, tex, loc){
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.uniform1i(loc, unit);
+}
+
+/* ── liquid glass UI ── */
+const glass = {
+  count: 0, els: null,
+  shape: new Float32Array(GLASS_MAX * 4), rad: new Float32Array(GLASS_MAX),
+  tint: new Float32Array(GLASS_MAX * 4), opacity: new Float32Array(GLASS_MAX)
+};
+
+function glassTintFor(el){
+  if (el === dom.btnLock) return [0.90, 0.85, 0.72, 0.30];      // ivory milk glass
+  if (el === dom.joyKnob) return [0.90, 0.85, 0.72, 0.32];
+  if (el === dom.qualityMenu) return [0.047, 0.061, 0.055, 0.48];
+  if (el === dom.status) return [0.050, 0.065, 0.058, 0.20];
+  if (el === dom.hint) return [0.048, 0.064, 0.056, 0.16];
+  if (el === dom.toast) return [0.044, 0.060, 0.053, 0.36];
+  if (el === dom.btnRestore) return [0.045, 0.060, 0.053, 0.32];
+  if (el === dom.lockTip) return [0.045, 0.060, 0.053, 0.30];
+  if (el === dom.joyBase) return [0.045, 0.060, 0.055, 0.15];
+  return [0.047, 0.065, 0.058, 0.145];                            // pill buttons
+}
+
+function collectGlassShapes(){
+  if (!glass.els){
+    const top = Array.from(document.querySelectorAll('#topbar .pill-btn'));
+    glass.els = [dom.status, dom.hint, dom.btnLock, ...top, dom.qualityMenu,
+      dom.joyBase, dom.joyKnob, dom.lockTip, dom.toast, dom.btnRestore];
+  }
+  const styleCache = new Map(), effCache = new Map();
+  const styleOf = el => {
+    let st = styleCache.get(el);
+    if (!st){ st = getComputedStyle(el); styleCache.set(el, st); }
+    return st;
+  };
+  const effOpacity = el => {
+    if (effCache.has(el)) return effCache.get(el);
+    let o = 1, n = el;
+    while (n && n.nodeType === 1){
+      const st = styleOf(n);
+      if (st.display === 'none' || st.visibility === 'hidden'){ o = 0; break; }
+      const v = parseFloat(st.opacity);
+      if (v < 1) o *= v;
+      if (n === document.body) break;
+      n = n.parentElement;
+    }
+    effCache.set(el, o);
+    return o;
+  };
+  const W = dom.canvas.width, H = dom.canvas.height;
+  const cssW = dom.canvas.clientWidth || layout.cssW || W;
+  const cssH = dom.canvas.clientHeight || layout.cssH || H;
+  const SX = W / cssW, SY = H / cssH;
+  glass.count = 0;
+  for (const el of glass.els){
+    if (!el) continue;
+    const o = effOpacity(el);
+    if (o < 0.012) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 1.5 || rect.height < 1.5) continue;
+    if (glass.count >= GLASS_MAX) break;
+    const st = styleOf(el);
+    let rad = parseFloat(st.borderRadius) || 0;
+    if ((st.borderRadius || '').indexOf('%') >= 0) rad = Math.min(rect.width, rect.height) * rad / 100;
+    const bx = rect.width * SX * 0.5, by = rect.height * SY * 0.5;
+    const i = glass.count++;
+    glass.shape[i * 4] = (rect.left + rect.width * 0.5) * SX;
+    glass.shape[i * 4 + 1] = H - (rect.top + rect.height * 0.5) * SY;
+    glass.shape[i * 4 + 2] = bx;
+    glass.shape[i * 4 + 3] = by;
+    glass.rad[i] = Math.min(rad * SX, bx, by);
+    const t = glassTintFor(el);
+    glass.tint[i * 4] = t[0]; glass.tint[i * 4 + 1] = t[1];
+    glass.tint[i * 4 + 2] = t[2]; glass.tint[i * 4 + 3] = t[3];
+    glass.opacity[i] = o;
+  }
+}
+
+/* 普通高斯毛玻璃源：把刚合成的 LDR 画面做两组可分离 9-tap 高斯
+   （复用 bloom 的模糊核），得到全分辨率雾状纹理。模糊作用在「被折射
+   到的背景」上，位移场与三段色散完整保留，没有 mip 盒式降采样的
+   块状马赛克，也没有 backdrop-filter 把折射一起糊掉的问题。 */
+function renderGlassBlur(){
+  if (!gl || !programs || !programs.glass || !programs.blur || !targets || !targets.glassA) return;
+  const cw = targets.cw, ch = targets.ch;
+  const cssScale = cw / (dom.canvas.clientWidth || layout.cssW || cw);
+  const r = 7 * cssScale;                        // 7 CSS px 磨砂半径：细瓷砖格线仍可折射
+  const p = programs.blur;
+  gl.useProgram(p.prog);
+  gl.viewport(0, 0, cw, ch);
+  const pass = (src, dst, sx, sy) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    bindTex(0, src.tex, p.u.uTex);
+    gl.uniform2f(p.u.uStep, sx, sy);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const A = targets.glassA, B = targets.glassB, L = targets.ldr;
+  pass(L, A, r / cw, 0);
+  pass(A, B, 0, r / ch);
+  pass(B, A, r * 0.55 / cw, 0);
+  pass(A, B, 0, r * 0.55 / ch);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+function drawLiquidGlass(){
+  if (!gl || !programs || !programs.glass || !targets || !targets.glassB) return;
+  collectGlassShapes();
+  if (!glass.count) return;
+  const g = programs.glass;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, dom.canvas.width, dom.canvas.height);
+  gl.useProgram(g.prog);
+  bindTex(0, targets.glassB.tex, g.u.uBlur);
+  bindTex(1, targets.ldr.tex, g.u.uClear);
+  gl.uniform2f(g.u.uResolution, dom.canvas.width, dom.canvas.height);
+  gl.uniform1f(g.u.uCssScale, dom.canvas.width / (dom.canvas.clientWidth || layout.cssW));
+  /* 控制台那套液态玻璃的等效光学参数：折射 0.75、厚度 0.08 */
+  gl.uniform1f(g.u.uRefraction, 0.75);
+  gl.uniform1f(g.u.uThickness, 0.08);
+  gl.uniform1f(g.u.uDispersion, 5);
+  gl.uniform1f(g.u.uFrost, 3.6);
+  gl.uniform1i(g.u.uCount, glass.count);
+  gl.uniform4fv(g.u.uShape, glass.shape);
+  gl.uniform1fv(g.u.uRad, glass.rad);
+  gl.uniform4fv(g.u.uTint, glass.tint);
+  gl.uniform1fv(g.u.uOpacity, glass.opacity);
+  gl.bindVertexArray(vao);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disable(gl.BLEND);
+}
+
+function renderFrame(time, captureOnly = false){
+  if (!gl || !programs || !targets) return;
+  const t = time + state.timeOffset;
+  let camY = state.camY + Math.sin(state.bobPhase) * 0.017 * state.bobAmt + Math.sin(t * 0.72) * 0.0035;
+  let roll = state.roll + (state.tour ? 0 : Math.sin(state.bobPhase * 0.5) * 0.0028 * state.bobAmt);
+  const basis = cameraBasis(state.yaw, state.pitch, roll);
+  const aspect = targets.sw / targets.sh;
+  // Widen the vertical lens gently on portrait screens so the pool still fits in view.
+  let fov = state.fov;
+  if (aspect < 1.05) fov = Math.min(1.56, fov * Math.pow(1.05 / Math.max(aspect, 0.38), 0.55));
+  const invTan = 1 / Math.tan(fov * 0.5);
+
+  // 1 — solve the world into an HDR texture
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.fbo);
+  gl.viewport(0, 0, targets.sw, targets.sh);
+  gl.useProgram(programs.scene.prog);
+  const su = programs.scene.u;
+  gl.uniform2f(su.uResolution, targets.sw, targets.sh);
+  gl.uniform1f(su.uTime, t);
+  gl.uniform3f(su.uCamPos, state.pos.x, camY, state.pos.z);
+  gl.uniformMatrix3fv(su.uCamBasis, false, basis);
+  gl.uniform1f(su.uInvTanFov, invTan);
+  gl.uniform1f(su.uFrame, state.frame);
+  gl.uniform1i(su.uPhases, 3);
+  gl.uniform1i(su.uRoomCount, 10);
+  gl.uniform1i(su.uTraceIters, 12);
+  gl.uniform1i(su.uObCount, 6);
+  gl.uniform1i(su.uLightCount, 9);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 2 — bright-pass downsample to quarter resolution
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targets.bloomA.fbo);
+  gl.viewport(0, 0, targets.bw, targets.bh);
+  gl.useProgram(programs.extract.prog);
+  bindTex(0, targets.scene.tex, programs.extract.u.uScene);
+  gl.uniform2f(programs.extract.u.uSceneTexel, 1 / targets.sw, 1 / targets.sh);
+  gl.uniform1f(programs.extract.u.uThreshold, Number(params.get('thr') ?? 1.12));
+  gl.uniform1f(programs.extract.u.uKnee, Number(params.get('knee') ?? 0.34));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 3 — three widening separable gaussian passes
+  gl.useProgram(programs.blur.prog);
+  const steps = state.quality === 'low' ? [1.3, 2.2] : [1.2, 2.0, 3.2];
+  let srcT = targets.bloomA, dstT = targets.bloomB;
+  for (let i = 0; i < steps.length; i++){
+    const s = steps[i] / Math.min(targets.bw, targets.bh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dstT.fbo);
+    gl.viewport(0, 0, targets.bw, targets.bh);
+    bindTex(0, srcT.tex, programs.blur.u.uTex);
+    gl.uniform2f(programs.blur.u.uStep, s, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    let tmp = srcT; srcT = dstT; dstT = tmp;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dstT.fbo);
+    bindTex(0, srcT.tex, programs.blur.u.uTex);
+    gl.uniform2f(programs.blur.u.uStep, 0, s);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    tmp = srcT; srcT = dstT; dstT = tmp;
+  }
+  // With three (even count of passes = 6) passes the result is back in bloomA.
+  const bloomTex = srcT.tex;
+
+  // 4 — composite, tone map, grade and grain into an LDR buffer
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targets.ldr.fbo);
+  gl.viewport(0, 0, dom.canvas.width, dom.canvas.height);
+  gl.useProgram(programs.composite.prog);
+  const cu = programs.composite.u;
+  bindTex(0, targets.scene.tex, cu.uScene);
+  bindTex(1, bloomTex, cu.uBloom);
+  gl.uniform1f(cu.uExposure, Number(params.get('exp') ?? 0.58));
+  gl.uniform1f(cu.uBloomStrength, Number(params.get('bloom') ?? 0.28));
+  gl.uniform1f(cu.uTime, t);
+  gl.uniform1f(cu.uCA, Number(params.get('ca') ?? 0.0035));
+  gl.uniform1f(cu.uGrain, Number(params.get('grain') ?? 0.018));
+  gl.uniform1f(cu.uVignette, 1.0);
+  gl.uniform1f(cu.uDebug, Number(params.get('bloomdebug') || 0));
+  const sun = normalize3([-0.22, 0.16, -1.0]);
+  const sunCamX = dot3([basis[0], basis[1], basis[2]], sun);
+  const sunCamY = dot3([basis[3], basis[4], basis[5]], sun);
+  const sunCamZ = dot3([basis[6], basis[7], basis[8]], sun);
+  let sunUv = [0.5, 0.5], sunAmount = 0;
+  if (sunCamZ > 0.05){
+    const nx = (sunCamX / sunCamZ) / (invTan * aspect);
+    const ny = (sunCamY / sunCamZ) / invTan;
+    sunUv = [0.5 + 0.5 * nx, 0.5 + 0.5 * ny];
+    if (Math.abs(nx) < 1.5 && Math.abs(ny) < 1.5){
+      sunAmount = Number(params.get('sunrays') ?? 0.0) * clamp(1.4 - Math.max(Math.abs(nx), Math.abs(ny)), 0, 1);
+    }
+  }
+  gl.uniform2f(cu.uSunUv, sunUv[0], sunUv[1]);
+  gl.uniform1f(cu.uSunAmount, sunAmount);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // 5 — FXAA smooths the thin grout lines and one-pixel neon dashes
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, dom.canvas.width, dom.canvas.height);
+  gl.useProgram(programs.fxaa.prog);
+  bindTex(0, targets.ldr.tex, programs.fxaa.u.uTex);
+  gl.uniform2f(programs.fxaa.u.uTexel, 1.0 / dom.canvas.width, 1.0 / dom.canvas.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  renderGlassBlur();
+  drawLiquidGlass();
+
+  if (!captureOnly) state.frame = (state.frame + 1) % 100000;
+}
+
+let lastNow = 0;
+let rafId = 0;
+function updatePerf(dt){
+  if (dt <= 0) return;
+  const inst = 1 / dt;
+  state.fpsSmooth = state.fpsSmooth > 0 ? lerp(state.fpsSmooth, inst, 0.08) : inst;
+  state.fpsShown = state.fpsSmooth;
+  const preset = PRESETS[state.quality] || PRESETS.auto;
+  if (preset.dynamic && state.scaleOverride == null && !state.failed){
+    state.autoAccum += dt; state.autoFrames++;
+    if (state.autoAccum > 1.15 && state.autoFrames >= 3){
+      const avgFps = state.autoFrames / state.autoAccum;
+      state.autoAccum = 0; state.autoFrames = 0;
+      let next = state.renderScale;
+      if (avgFps < 34 && state.renderScale > preset.minScale + 0.005) next = Math.max(preset.minScale, state.renderScale - (avgFps < 20 ? 0.11 : 0.065));
+      else if (avgFps > 54 && state.renderScale < preset.maxScale - 0.005) next = Math.min(preset.maxScale, state.renderScale + 0.045);
+      if (Math.abs(next - state.renderScale) > 0.005){
+        state.renderScale = next; resize();
+      }
+    }
+  }
+}
+function tick(nowMs){
+  rafId = requestAnimationFrame(tick);
+  if (document.hidden || state.failed) { lastNow = nowMs; return; }
+  if (!lastNow) lastNow = nowMs;
+  let dt = (nowMs - lastNow) / 1000; lastNow = nowMs;
+  dt = clamp(dt, 0.001, 0.08);
+  state.time += dt;
+  updatePlayer(dt);
+  updateStatus();
+  renderFrame(state.time);
+  updatePerf(dt);
+
+  if (!state.ready){
+    state.framesUntilReady++;
+    if (state.framesUntilReady >= 2){
+      state.ready = true;
+      state.timeAtReady = performance.now();
+      dom.loader.classList.add('ready');
+      document.body.classList.add('ready');
+      updateStatus(true);
+      if (params.get('tour') === '1') setTour(true, true);
+    }
+  }
+}
+
+/* ── input ─────────────────────────────────────────────────── */
+const MOVE_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight']);
+function lockPointerMove(e){
+  if (document.pointerLockElement !== dom.canvas) return;
+  state.yaw += e.movementX * 0.00205;
+  state.pitch = clamp(state.pitch - e.movementY * 0.00205, -1.15, 1.05);
+  if (state.tour) setTour(false, true);
+}
+function wireInput(){
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+    if (e.code === 'KeyH' && !e.repeat){ toggleClean(); return; }
+    if (e.code === 'KeyP' && !e.repeat){ saveSnapshot(); return; }
+    if (e.code === 'KeyT' && !e.repeat){ setTour(!state.tour); return; }
+    if (e.code === 'KeyR' && !e.repeat){ resetView(); return; }
+    if (e.code === 'Escape' && state.qualityOpen){ openQuality(false); return; }
+    if (MOVE_CODES.has(e.code)){
+      state.keys.add(e.code);
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => state.keys.delete(e.code));
+  window.addEventListener('blur', () => {
+    state.keys.clear(); state.drag = null; state.touchLook = null; state.draggingClass && dom.canvas.classList.remove('dragging'); state.draggingClass = false;
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) state.keys.clear(); else lastNow = 0; });
+  document.addEventListener('pointerlockchange', () => {
+    state.pointerLocked = document.pointerLockElement === dom.canvas;
+    document.body.classList.toggle('locked', state.pointerLocked);
+    state.drag = null; dom.canvas.classList.remove('dragging'); state.draggingClass = false;
+  });
+  document.addEventListener('pointerlockerror', () => showToast('鼠标未能锁定 · 直接按住画面拖动也能环视'));
+  document.addEventListener('mousemove', lockPointerMove);
+
+  dom.canvas.addEventListener('contextmenu', e => e.preventDefault());
+  dom.canvas.addEventListener('pointerdown', e => {
+    if (document.pointerLockElement === dom.canvas) return;
+    if (e.pointerType === 'touch'){
+      if (state.touchLook) return;
+      state.touchLook = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { dom.canvas.setPointerCapture(e.pointerId); } catch (err){}
+    } else if (e.button === 0){
+      state.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      dom.canvas.classList.add('dragging'); state.draggingClass = true;
+      try { dom.canvas.setPointerCapture(e.pointerId); } catch (err){}
+    }
+  });
+  dom.canvas.addEventListener('pointermove', e => {
+    if (document.pointerLockElement === dom.canvas) return;
+    if (e.pointerType === 'touch' && state.touchLook && state.touchLook.id === e.pointerId){
+      const dx = e.clientX - state.touchLook.x, dy = e.clientY - state.touchLook.y;
+      state.touchLook.x = e.clientX; state.touchLook.y = e.clientY;
+      state.yaw += dx * 0.0040;
+      state.pitch = clamp(state.pitch - dy * 0.0036, -1.1, 1.0);
+      if (state.tour) setTour(false, true);
+      return;
+    }
+    if (state.drag && state.drag.id === e.pointerId){
+      const dx = e.clientX - state.drag.x, dy = e.clientY - state.drag.y;
+      state.drag.x = e.clientX; state.drag.y = e.clientY;
+      state.yaw += dx * 0.00245;
+      state.pitch = clamp(state.pitch - dy * 0.00245, -1.15, 1.05);
+      if (state.tour) setTour(false, true);
+    }
+  });
+  const endPointer = e => {
+    if (state.drag && state.drag.id === e.pointerId){
+      state.drag = null; dom.canvas.classList.remove('dragging'); state.draggingClass = false;
+    }
+    if (state.touchLook && state.touchLook.id === e.pointerId) state.touchLook = null;
+  };
+  dom.canvas.addEventListener('pointerup', endPointer);
+  dom.canvas.addEventListener('pointercancel', endPointer);
+  dom.canvas.addEventListener('lostpointercapture', endPointer);
+  dom.canvas.addEventListener('dblclick', e => {
+    if (window.matchMedia('(pointer:coarse)').matches) return;
+    requestLock();
+  });
+  dom.canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const base = Number(params.get('fov') || 62) * Math.PI / 180;
+    state.fov = clamp(state.fov + Math.sign(e.deltaY) * 0.035, base * 0.72, base * 1.25);
+  }, { passive: false });
+
+  dom.btnLock.addEventListener('click', e => { e.stopPropagation(); requestLock(); });
+  window.addEventListener('mousedown', e => { if (document.pointerLockElement === dom.canvas && e.target === dom.canvas) e.preventDefault(); });
+
+  /* UI buttons */
+  dom.btnTour.addEventListener('click', () => setTour(!state.tour));
+  dom.btnAudio.addEventListener('click', toggleAudio);
+  dom.btnReset.addEventListener('click', resetView);
+  dom.btnFull.addEventListener('click', toggleFullscreen);
+  if (dom.btnUI) dom.btnUI.addEventListener('click', () => toggleClean());
+  dom.btnRestore.addEventListener('click', () => toggleClean(false));
+  dom.btnQuality.addEventListener('click', e => { e.stopPropagation(); openQuality(!state.qualityOpen); });
+  dom.qualityMenu.addEventListener('click', e => {
+    const b = e.target.closest('button[data-q]');
+    if (!b) return;
+    e.stopPropagation();
+    const q = b.dataset.q;
+    openQuality(false);
+    if (q === 'photo'){ toggleClean(true); return; }
+    applyQuality(q);
+    showToast(`画质已切换：${qualityLabel(q)}${q === 'auto' ? ' · 随帧率伸缩' : ''}`, 1700);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (state.qualityOpen && !dom.qualityWrap.contains(e.target)) openQuality(false);
+  });
+
+  /* touch joystick */
+  const joyUpdate = e => {
+    const r = dom.joyBase.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = e.clientX - cx, dy = e.clientY - cy;
+    const len = Math.hypot(dx, dy) || 1, maxR = r.width * 0.33, reach = Math.min(len, maxR);
+    const nx = dx / len, ny = dy / len;
+    state.touch.strafe = nx * reach / maxR;
+    state.touch.fwd = -ny * reach / maxR;
+    dom.joyKnob.style.transform = `translate(${nx * reach}px, ${ny * reach}px)`;
+  };
+  const joyReset = () => {
+    state.touch.joyId = null; state.touch.fwd = 0; state.touch.strafe = 0;
+    dom.joyKnob.style.transform = 'translate(0px, 0px)';
+  };
+  dom.joyBase.addEventListener('pointerdown', e => {
+    state.touch.joyId = e.pointerId;
+    try { dom.joyBase.setPointerCapture(e.pointerId); } catch (err){}
+    joyUpdate(e); e.preventDefault();
+  });
+  dom.joyBase.addEventListener('pointermove', e => { if (state.touch.joyId === e.pointerId) joyUpdate(e); });
+  dom.joyBase.addEventListener('pointerup', e => { if (state.touch.joyId === e.pointerId) joyReset(); });
+  dom.joyBase.addEventListener('pointercancel', e => { if (state.touch.joyId === e.pointerId) joyReset(); });
+  dom.joyBase.addEventListener('lostpointercapture', () => { if (state.touch.joyId !== null) joyReset(); });
+
+  window.addEventListener('resize', () => resize());
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => resize());
+  window.addEventListener('orientationchange', () => setTimeout(() => resize(true), 250));
+  document.addEventListener('fullscreenchange', () => setTimeout(() => resize(true), 80));
+  dom.canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    showToast('显卡暂时收回了画布，正在等待恢复…', 5000);
+    state.failed = true;
+  });
+  dom.canvas.addEventListener('webglcontextrestored', () => { location.reload(); });
+}
+
+/* ── boot ──────────────────────────────────────────────────── */
+function exposeDebugApi(){
+  window.POOLROOMS = {
+    state,
+    params,
+    setView(x, z, yaw, pitch, camY){
+      setTour(false, true);
+      state.pos.x = x; state.pos.z = z;
+      state.yaw = yaw; state.pitch = pitch == null ? state.pitch : pitch;
+      state.camY = camY != null ? camY : eyeForGround(groundAt(x, z));
+      state.vel.x = 0; state.vel.z = 0; state.bobAmt = 0; state.roll = 0;
+    },
+    setClean(v){ toggleClean(!!v); },
+    setTour(t){ setTour(!!t, true); },
+    setTime(t){ state.timeOffset = Number(t); state.time = 0; },
+    snapshot(){ saveSnapshot(); },
+    getDiag(){
+      return {
+        ready: state.ready, failed: state.failed, hdr: state.hdr, renderer: state.renderer,
+        quality: state.quality, scale: state.effectiveScale, sw: targets?.sw, sh: targets?.sh,
+        cw: dom.canvas.width, ch: dom.canvas.height, fps: state.fpsSmooth, frame: state.frame,
+        time: state.time + state.timeOffset, pos: { x: state.pos.x, z: state.pos.z, y: state.camY, yaw: state.yaw, pitch: state.pitch },
+        zone: state.zone, glError: gl ? gl.getError() : -1, tour: state.tour, clean: state.clean
+      };
+    },
+    step(dt){ updatePlayer(dt); updateStatus(true); renderFrame(state.time); },
+    renderFrame, resize
+  };
+}
+
+function boot(){
+  buildTour();
+  const qParam = params.get('quality');
+  if (qParam && PRESETS[qParam]) state.quality = qParam;
+  if (params.has('scale')) state.scaleOverride = clamp(Number(params.get('scale')) || 0.8, 0.25, 1.0);
+  if (params.has('dpr')) state.dprOverride = clamp(Number(params.get('dpr')) || 1, 0.5, 3);
+  state.renderScale = PRESETS[state.quality].scale;
+  state.targetScale = state.renderScale;
+
+  if (state.clean) document.body.classList.add('clean');
+  if (params.get('bare') === '1') document.body.classList.add('bare');
+  updateQualityUI();
+  wireInput();
+  if (!initGL()) return;
+  exposeDebugApi();
+  resize(true);
+  updateStatus(true);
+  lastNow = 0;
+  rafId = requestAnimationFrame(tick);
+  window.addEventListener('beforeunload', () => { cancelAnimationFrame(rafId); clearTimeout(sound.dripTimer); if (sound.ctx && sound.ctx.state === 'running') sound.ctx.suspend(); });
+  // If shader compilation was slow under software rendering, let the loader paint once before we block.
+  dom.loaderNote.textContent = state.hdr ? '正在铺砖 · 细圆角瓷砖与一池静水' : '正在铺砖 · 兼容渲染模式';
+}
+
+boot();
+})();
+
+
+
+
+</script>
+</body>
+</html>
