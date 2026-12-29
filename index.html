@@ -19,6 +19,10 @@
   --rose:#e8dccf;
   --serif:"Iowan Old Style","Palatino Linotype","Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
   --sans:"Avenir Next","Segoe UI Variable","PingFang SC","Microsoft YaHei UI","Noto Sans SC",sans-serif;
+  /* 布局变量由 layoutUI() 按实际窗口尺寸测量后写入，避免各媒体查询互相打架 */
+  --ui-scale:1; --ui-left:30px; --status-bottom:27px;
+  --hint-bottom:27px; --tip-bottom:31px;
+  --joy-size:112px; --joy-bottom:84px; --topbar-max:min(64vw,760px); --topbar-top:25px;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#0c1312;color:var(--paper);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -42,7 +46,7 @@ body.locked #gl{cursor:none}
 #brand p{margin:0;font-size:11.5px;letter-spacing:.15em;color:rgba(245,236,214,.63);text-shadow:0 1px 12px rgba(0,0,0,.45)}
 
 /* ── top controls ──────────────────────────────────────────── */
-#topbar{position:absolute;z-index:7;top:25px;right:26px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:min(64vw,760px);transition:opacity .6s ease}
+#topbar{position:absolute;z-index:7;top:var(--topbar-top);right:26px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:var(--topbar-max);transition:opacity .6s ease}
 .pill-btn{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);font-size:11.5px;letter-spacing:.06em;white-space:nowrap;color:rgba(245,236,214,.88);box-shadow:0 4px 22px rgba(0,0,0,.1);transition:background .25s,border-color .25s,color .25s,transform .25s}
 .pill-btn:hover{background:rgba(31,43,39,.6);border-color:rgba(255,246,224,.34);color:#fff8e7}
 .pill-btn:active{transform:translateY(1px)}
@@ -62,14 +66,14 @@ body.locked #gl{cursor:none}
 #qualityMenu .qsep{height:1px;margin:5px 8px;background:rgba(255,246,224,.1)}
 
 /* ── status, hints ─────────────────────────────────────────── */
-#status{position:absolute;z-index:5;left:30px;bottom:27px;display:flex;align-items:stretch;gap:0;pointer-events:none;border-radius:12px;border:1px solid rgba(255,246,224,.11);background:linear-gradient(120deg,rgba(11,19,17,.44),rgba(11,19,17,.22));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s ease;overflow:hidden}
+#status{position:absolute;z-index:5;left:var(--ui-left);bottom:var(--status-bottom);display:flex;align-items:stretch;gap:0;pointer-events:none;border-radius:12px;border:1px solid rgba(255,246,224,.11);background:linear-gradient(120deg,rgba(11,19,17,.44),rgba(11,19,17,.22));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s ease;transform:scale(var(--ui-scale));transform-origin:bottom left;overflow:hidden}
 .status-item{display:flex;flex-direction:column;gap:3px;padding:9px 15px 8px;min-width:92px}
 .status-item + .status-item{border-left:1px solid rgba(255,246,224,.11)}
 .status-item .k{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(245,236,214,.46)}
 .status-item strong{font-size:12px;font-weight:500;letter-spacing:.05em;color:rgba(245,236,214,.92);white-space:nowrap}
 .status-item strong em{font-style:normal;color:var(--aqua);font-weight:500}
 #fpsVal{font-variant-numeric:tabular-nums}
-#hint{position:absolute;z-index:6;left:50%;bottom:27px;transform:translateX(-50%);display:flex;align-items:center;gap:15px;height:40px;padding:0 6px 0 17px;border-radius:999px;border:1px solid rgba(255,246,224,.12);background:rgba(12,20,18,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:11px;letter-spacing:.04em;color:rgba(245,236,214,.68);white-space:nowrap;transition:opacity .45s ease,transform .5s ease}
+#hint{position:absolute;z-index:6;left:50%;bottom:var(--hint-bottom);transform:translateX(-50%);display:flex;align-items:center;gap:15px;height:40px;padding:0 6px 0 17px;border-radius:999px;border:1px solid rgba(255,246,224,.12);background:rgba(12,20,18,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:11px;letter-spacing:.04em;color:rgba(245,236,214,.68);white-space:nowrap;transition:opacity .45s ease,transform .5s ease}
 .hint-group{display:flex;align-items:center;gap:6px}
 .hint-sep{width:1px;height:13px;background:rgba(255,246,224,.18)}
 kbd{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:20px;padding:0 5px;border-radius:5px;border:1px solid rgba(255,246,224,.17);background:rgba(255,246,224,.065);font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.03em;color:rgba(245,236,214,.8);line-height:1}
@@ -97,36 +101,40 @@ body.clean #btnRestore:hover{opacity:1;color:#fff}
 body.clean #gl{cursor:default}
 body.bare #btnRestore{display:none !important}
 
-/* ── touch controls ────────────────────────────────────────── */
-#touchUI{display:none}
+/* ── 操控摇杆：桌面/触屏电脑/手机一律可用 ─────────────────────
+   旧版只在 (pointer:coarse) 显示；触屏笔记本的主指针是 fine，
+   于是摇杆被隐藏，触摸时无法行走。现在默认常显，可手动关掉。 */
+#touchUI{display:block;position:absolute;inset:0;z-index:6;pointer-events:none}
+#joyBase{position:absolute;left:24px;bottom:var(--joy-bottom);width:var(--joy-size);height:var(--joy-size);border-radius:50%;border:1px solid rgba(255,246,224,.2);background:rgba(13,22,20,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(246,233,206,.75);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#touchTip{position:absolute;left:50%;bottom:var(--tip-bottom);transform:translateX(-50%);font-size:10.5px;letter-spacing:.09em;color:rgba(245,236,214,.65);white-space:nowrap}
+body.no-joy #touchUI{display:none}
+/* 桌面主指针是鼠标时，底部提示与 #hint 同位置，改藏起来（摇杆自带 title） */
+body.joy-desktop #touchTip{display:none}
+/* 极窄屏只隐藏装饰性的「水深/空气」，帧率与所在始终保留 */
+body.ui-tiny .status-item:nth-child(2){display:none}
+body.ui-tiny .status-item{min-width:80px;padding:8px 11px 7px}
+body.ui-short .status-item{padding-top:6px;padding-bottom:6px}
 @media (pointer:coarse){
   #hint{display:none}
-  #touchUI{display:block;position:absolute;inset:0;z-index:6;pointer-events:none}
-  #joyBase{position:absolute;left:24px;bottom:84px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(255,246,224,.2);background:rgba(13,22,20,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:auto;touch-action:none}
-  #joyKnob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:rgba(246,233,206,.75);box-shadow:0 4px 16px rgba(0,0,0,.3)}
-  #touchTip{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);font-size:10.5px;letter-spacing:.09em;color:rgba(245,236,214,.65);white-space:nowrap}
-  #status{bottom:auto !important;top:98px !important;left:14px !important;transform:scale(.84) !important;transform-origin:top left !important}
-  .status-item:nth-child(2),.status-item:nth-child(3){display:none}
+  #btnJoy{display:none}   /* 纯触屏设备摇杆本就常显，省一个顶栏按钮 */
   #brand{left:20px;top:20px}
-  #topbar{right:16px;top:20px;max-width:56vw}
+  #topbar{right:16px}
   #btnFull{display:none}
 }
 @media (max-width:860px){
   #brand p{display:none}
-  #status{left:18px;bottom:82px;transform:scale(.88);transform-origin:bottom left}
-  #hint{bottom:20px}
   .hint-sep,.hint-group.opt{display:none}
-  #topbar{right:16px;top:20px}
+  #topbar{right:16px}
   .pill-btn{padding:0 10px;font-size:10.5px}
   .pill-btn small{display:none}
 }
 @media (max-width:560px){
   #brand h1{font-size:25px}
   #brand{left:16px;top:16px}
-  #topbar{top:16px;right:12px;gap:5px}
+  #topbar{right:12px;gap:5px}
   #btnUI,#btnAudio{display:none}
-  #status{bottom:78px;left:12px}
-  #hint{width:calc(100% - 24px);justify-content:center;gap:12px;padding-left:12px;bottom:16px}
+  #hint{width:calc(100% - 24px);justify-content:center;gap:12px;padding-left:12px}
 }
 
 /* ── loader & fallback ─────────────────────────────────────── */
@@ -151,6 +159,30 @@ body.bare #btnRestore{display:none !important}
 #fallback h2{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:.06em}
 #fallback p{color:var(--muted);font-size:13px;line-height:1.8;max-width:48ch;margin:12px auto 0}
 @media (prefers-reduced-motion:reduce){.loader-bar i{animation-duration:4s}}
+/* ── liquid jelly motion ──────────────────────────────────────
+   菜单从「画质」按钮下方以小液团膨胀展开；
+   弹窗卡片像一滩水涌出后靠惯性 squash/stretch 回弹一次。
+   WebGL 液态玻璃 pass 每帧读 DOM 的 getBoundingClientRect / borderRadius，
+   所以 transform 与 radius 动画会同步变成真实的玻璃形变。 */
+#qualityMenu.jelly,#confirmCard.jelly,.confirm-btn.jelly{transition:none !important}
+#confirmOverlay.closing{pointer-events:none}
+
+/* ── high resolution confirmation ─────────────────────────── */
+#confirmOverlay{position:absolute;inset:0;z-index:24;will-change:opacity;transform:translateZ(0);display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,13,12,.22);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s}
+#confirmOverlay.show{opacity:1;visibility:visible;pointer-events:auto}
+#confirmCard{width:min(360px,calc(100vw - 40px));padding:24px 24px 20px;border-radius:20px;border:1px solid rgba(255,246,224,.19);background:rgba(14,21,19,.82);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 18px 60px rgba(0,0,0,.42);text-align:center;transform:translateY(8px) scale(.98);transition:transform .28s cubic-bezier(.2,.6,.2,1)}
+#confirmOverlay.show #confirmCard{transform:none}
+.confirm-kicker{font-size:9.5px;letter-spacing:.24em;color:var(--aqua);opacity:.75}
+#confirmTitle{margin:10px 0 12px;font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:.05em;color:#f5ecd6}
+#confirmCard p{margin:0;font-size:12.5px;line-height:1.9;letter-spacing:.04em;color:rgba(245,236,214,.78)}
+.confirm-actions{display:flex;gap:10px;justify-content:center;margin-top:24px}
+.confirm-btn{height:36px;min-width:104px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,246,224,.22);background:rgba(255,246,224,.09);font-size:12px;letter-spacing:.08em;color:rgba(245,236,214,.9);transition:filter .2s,transform .2s}
+.confirm-btn:hover{filter:brightness(1.12)}
+.confirm-btn:active{transform:translateY(1px)}
+#confirmGo{background:linear-gradient(120deg,#f6e8c8,#e9d5a5);color:#26312c;font-weight:650;border-color:transparent}
+@media (max-width:400px){#confirmCard{padding:20px 18px 16px}.confirm-btn{min-width:92px}}
+@media (prefers-reduced-motion:reduce){#confirmCard,#confirmOverlay{transition-duration:.01s}}
+
 /* ── liquid glass UI ───────────────────────────────────────────
    When the optical pass is ready, the old frosted backgrounds are removed
    from the DOM surfaces and the WebGL pass paints real rim refraction,
@@ -164,7 +196,10 @@ body.glass-ready #toast,
 body.glass-ready #lockTip,
 body.glass-ready #btnLock,
 body.glass-ready #joyBase,
-body.glass-ready #joyKnob{
+body.glass-ready #joyKnob,
+body.glass-ready #confirmCard,
+body.glass-ready #confirmCancel,
+body.glass-ready #confirmGo{
   background: transparent !important;
   border-color: transparent !important;
   -webkit-backdrop-filter: none !important;
@@ -177,9 +212,12 @@ body.glass-ready #status,
 body.glass-ready #qualityMenu,
 body.glass-ready #btnRestore,
 body.glass-ready #toast,
-body.glass-ready #lockTip{
+body.glass-ready #lockTip,
+body.glass-ready #confirmCard{
   text-shadow: 0 1px 10px rgba(0,0,0,.42);
 }
+body.glass-ready #confirmGo{color:#273029;text-shadow:none;font-weight:700}
+body.glass-ready #confirmCard{box-shadow:0 18px 60px rgba(0,0,0,.32) !important}
 body.glass-ready #qualityMenu{box-shadow:0 16px 44px rgba(0,0,0,.28) !important}
 body.glass-ready #hint kbd{
   background:linear-gradient(155deg,rgba(255,246,224,.17),rgba(255,246,224,.035));
@@ -218,6 +256,9 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2v3.6h2.3L8 12.4V3.6L4.8 6.2H2.5Z"/><path class="wave1" d="M10.3 5.7c.9.8.9 3.7 0 4.6"/><path class="wave2" d="M12.1 3.8c2.1 1.8 2.1 6.6 0 8.4"/></svg>
       <span>环境音</span><small>关</small>
     </button>
+    <button class="pill-btn on" id="btnJoy" type="button" title="显示/隐藏操控摇杆（快捷键 J）· 触屏电脑可直接拖动行走">
+      <span class="dot"></span><span>操控</span><small id="joyLabel">开</small>
+    </button>
     <div id="qualityWrap">
       <button class="pill-btn" id="btnQuality" type="button" aria-haspopup="true" aria-expanded="false" title="调整渲染精度">
         <span class="dot"></span><span>画质</span><small id="qualityLabel">自动</small>
@@ -229,6 +270,11 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
         <button type="button" data-q="high" role="menuitem"><span>高</span><small>清晰 · 推荐</small></button>
         <button type="button" data-q="balanced" role="menuitem"><span>平衡</span><small>省电 · 也很美</small></button>
         <button type="button" data-q="low" role="menuitem"><span>流畅</span><small>核显友好</small></button>
+        <div class="qsep"></div>
+        <div class="qhead">固定分辨率</div>
+        <button type="button" data-q="2k" role="menuitem"><span>2K</span><small>2560 × 1440</small></button>
+        <button type="button" data-q="4k" role="menuitem"><span>4K</span><small>3840 × 2160</small></button>
+        <button type="button" data-q="8k" role="menuitem"><span>8K</span><small>7680 × 4320</small></button>
         <div class="qsep"></div>
         <button type="button" data-q="photo" role="menuitem"><span>净化界面</span><small>快捷键 H</small></button>
       </div>
@@ -244,7 +290,7 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
   </nav>
 
   <div id="status" aria-live="polite">
-    <div class="status-item"><span class="k">所在</span><strong id="zoneName">中庭 · 池畔</strong></div>
+    <div class="status-item"><span class="k">所在</span><strong id="zoneName">中庭 · 池畔</strong><span class="k" id="resVal" style="font-size:8px;letter-spacing:.06em;opacity:.72">--</span></div>
     <div class="status-item"><span class="k">水深 / 空气</span><strong><em id="depthVal">1.53</em> m / 27°C</strong></div>
     <div class="status-item"><span class="k">帧率</span><strong id="fpsVal">--</strong></div>
   </div>
@@ -260,12 +306,25 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
   <div id="lockTip">鼠标已锁定 · 按 ESC 释放</div>
   <div id="crosshair"></div>
 
-  <div id="touchUI" aria-hidden="true">
-    <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="touchUI" aria-hidden="false">
+    <div id="joyBase" title="拖动行走 · 快捷键 J 可隐藏"><div id="joyKnob"></div></div>
     <div id="touchTip">左侧摇杆行走 · 右侧滑动环视</div>
   </div>
 
   <div id="toast" role="status"></div>
+
+  <!-- 高分辨率档确认：低性能设备可能会发热卡顿 -->
+  <div id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div id="confirmCard">
+      <div class="confirm-kicker">RENDER QUALITY</div>
+      <h2 id="confirmTitle">4K 画质</h2>
+      <p>低性能设备可能会导致发热卡顿，请谨慎选择。</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn" id="confirmCancel" type="button">取消</button>
+        <button class="confirm-btn" id="confirmGo" type="button">继续</button>
+      </div>
+    </div>
+  </div>
   <button id="btnRestore" type="button">H · 恢复界面</button>
 
   <div id="fallback">
@@ -306,11 +365,14 @@ const params = new URLSearchParams(location.search);
 const dom = {
   canvas: $('#gl'), loader: $('#loader'), loaderNote: $('#loaderNote'), fallback: $('#fallback'), fallbackMsg: $('#fallbackMsg'),
   brand: $('#brand'), topbar: $('#topbar'), hint: $('#hint'), lockTip: $('#lockTip'), crosshair: $('#crosshair'),
-  status: $('#status'), zoneName: $('#zoneName'), depthVal: $('#depthVal'), fpsVal: $('#fpsVal'),
+  status: $('#status'), zoneName: $('#zoneName'), depthVal: $('#depthVal'), fpsVal: $('#fpsVal'), resVal: $('#resVal'),
   btnTour: $('#btnTour'), btnAudio: $('#btnAudio'), btnQuality: $('#btnQuality'), qualityWrap: $('#qualityWrap'),
   qualityMenu: $('#qualityMenu'), qualityLabel: $('#qualityLabel'), btnFull: $('#btnFull'), btnReset: $('#btnReset'),
   btnUI: $('#btnUI'), btnLock: $('#btnLock'), btnRestore: $('#btnRestore'), toast: $('#toast'),
-  joyBase: $('#joyBase'), joyKnob: $('#joyKnob'), touchTip: $('#touchTip')
+  btnJoy: $('#btnJoy'), joyLabel: $('#joyLabel'),
+  confirmOverlay: $('#confirmOverlay'), confirmCard: $('#confirmCard'), confirmTitle: $('#confirmTitle'),
+  confirmCancel: $('#confirmCancel'), confirmGo: $('#confirmGo'),
+  touchUI: $('#touchUI'), joyBase: $('#joyBase'), joyKnob: $('#joyKnob'), touchTip: $('#touchTip')
 };
 
 /* ── world layout mirrored for walking, wading and collision ── */
@@ -336,6 +398,106 @@ const TALL_OBSTACLES = [
   { x0: 3.79, x1: 4.51, z0: -4.39, z1: -3.67 }
 ];
 const inRect2D = (rm, x, z) => x >= rm.x0 && x <= rm.x1 && z >= rm.z0 && z <= rm.z1;
+
+/* ── 操控摇杆显隐 ────────────────────────────────────────────
+   触屏笔记本 / 一体机主指针是 fine 但同时带触摸屏，旧版按
+   (pointer:coarse) 隐藏摇杆会让它们完全无法行走。现在默认常显，
+   用按钮或 J 键切换，状态记在 localStorage。 */
+const JOY_STORE = 'poolrooms.joy';
+const canTouch = matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+let joyOn = true;
+try { const v = localStorage.getItem(JOY_STORE); if (v !== null) joyOn = v === '1'; } catch (err){}
+function setJoy(on, quiet){
+  joyOn = !!on;
+  try { localStorage.setItem(JOY_STORE, joyOn ? '1' : '0'); } catch (err){}
+  document.body.classList.toggle('touch-capable', canTouch);
+  document.body.classList.toggle('no-joy', !joyOn);
+  document.body.classList.toggle('joy-desktop', joyOn && matchMedia('(pointer:fine)').matches);
+  dom.touchUI.setAttribute('aria-hidden', String(!joyOn));
+  dom.btnJoy.classList.toggle('on', joyOn);
+  dom.joyLabel.textContent = joyOn ? '开' : '关';
+  if (!joyOn){
+    state.touch.joyId = null; state.touch.fwd = 0; state.touch.strafe = 0;
+    dom.joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+  if (!quiet) showToast(joyOn ? '操控摇杆已显示 · 拖动行走' : '操控摇杆已隐藏 · 快捷键 J 可再打开');
+  layoutUI();
+}
+
+
+/* ── 自适应 UI 布局 ────────────────────────────────────────────
+   旧版用若干媒体查询各写一套固定的 top/bottom/scale，尺寸一变就
+   互相打架：顶栏换行撞标题、状态栏被顶到顶部撞标题、状态栏和
+   摇杆/底部提示叠在一起；触屏设备还把「帧率」整项 display:none。
+   现在统一由本函数按实测矩形摆放：纯 CSS 只负责样式，位置全走
+   变量，且帧率项永不隐藏。 */
+function layoutUI(){
+  const W = window.innerWidth, H = window.innerHeight;
+  const tiny = W < 560, compact = W < 860, short = H < 520;
+  const root = document.documentElement;
+  document.body.classList.toggle('ui-tiny', tiny);
+  document.body.classList.toggle('ui-compact', compact);
+  document.body.classList.toggle('ui-short', short);
+
+  const scale = tiny ? .82 : (compact ? .88 : 1);
+  const joySize = short ? 84 : (tiny ? 96 : 112);
+  const joyBottom = short ? 64 : 84;
+  const gap = 12;
+  root.style.setProperty('--ui-scale', String(scale));
+  root.style.setProperty('--joy-size', joySize + 'px');
+  root.style.setProperty('--joy-bottom', joyBottom + 'px');
+
+  /* 顶栏宽度上限 = 窗口减去标题实际右边界，保证换行再多也不与标题水平相交 */
+  const brandR = dom.brand.getBoundingClientRect().right;
+  const brandB = dom.brand.getBoundingClientRect().bottom;
+  const rightPx = tiny ? 12 : (compact ? 16 : 26);
+  const avail = W - rightPx - brandR - gap;
+  let topTop = tiny ? 16 : (compact ? 20 : 25);
+  if (avail >= 140){
+    root.style.setProperty('--topbar-max', Math.min(760, avail) + 'px');
+  } else {
+    /* 极窄屏右侧放不下顶栏：整条下移到标题下方，避免与标题水平相交 */
+    topTop = Math.round(brandB + 10);
+    root.style.setProperty('--topbar-max', Math.min(760, W - rightPx * 2) + 'px');
+  }
+  root.style.setProperty('--topbar-top', topTop + 'px');
+
+  const joyVisible = joyOn && !state.clean;
+  const sw = dom.status.offsetWidth * scale;
+  const sh = dom.status.offsetHeight * scale;
+  let sLeft = tiny ? 12 : (compact ? 18 : 30);
+  let sBottom = tiny ? 16 : 27;
+
+  if (joyVisible){
+    /* 摇杆占 [24, 24+joySize] × 距底 [joyBottom, joyBottom+joySize] */
+    const jR = 24 + joySize, jTop = joyBottom + joySize;
+    const hit = sLeft < jR && sLeft + sw > 24;
+    if (hit){
+      if (!short && H >= 560){
+        sBottom = Math.max(sBottom, jTop + gap);      // 竖屏/高屏：状态栏上移到摇杆之上
+      } else {
+        sLeft = jR + gap;                              // 短屏：改为与摇杆水平并排，省垂直空间
+        sBottom = joyBottom;
+      }
+    }
+  }
+
+  /* 底部居中提示（桌面用 #hint，触屏用 #touchTip）与状态栏避让 */
+  const tip = getComputedStyle(dom.hint).display !== 'none' ? dom.hint
+            : (getComputedStyle(dom.touchTip).display !== 'none' ? dom.touchTip : null);
+  let hBottom = tiny ? 16 : (compact ? 20 : 27);
+  if (tip){
+    const hw = tip.offsetWidth, hh = tip.offsetHeight, hL = (W - hw) / 2;
+    const vHit = sBottom < hBottom + hh && sBottom + sh > hBottom;
+    const hHit = sLeft < hL + hw && sLeft + sw > hL;
+    if (vHit && hHit) hBottom = Math.max(hBottom, sBottom + sh + 8);
+  }
+  root.style.setProperty('--ui-left', sLeft + 'px');
+  root.style.setProperty('--status-bottom', sBottom + 'px');
+  root.style.setProperty('--hint-bottom', hBottom + 'px');
+  root.style.setProperty('--tip-bottom', hBottom + 'px');
+  layoutUI.lastW = W; layoutUI.lastH = H;
+}
 
 /* ── application state ─────────────────────────────────────── */
 const state = {
@@ -560,16 +722,19 @@ const float SAT = 1.06, BRIGHT = 1.01;
    纯模糊会把泳池的细瓷砖格线洗平，折射就只剩低频渐变、看不出扭曲；
    混入 55% 清晰画面后格线仍在、能被位移场真实弯折，同时保留雾状磨砂。
    全程普通双线性采样，不用 textureLod 取 mip 层（盒式降采样有马赛克感）。 */
-vec3 sampleBg(vec2 pix){
+vec3 sampleBg(vec2 pix, float L){
   vec2 uv = pix / uResolution;
-  return mix(texture(uClear, uv).rgb, texture(uBlur, uv).rgb, 0.45);
+  /* 磨砂只跟随真实折射位移：边缘折射带仍是雾状玻璃，中心不位移处保持清晰。
+     否则大面积玻璃会把高斯模糊图里的暗区摊成一整片渐变阴影。 */
+  float frost = mix(0.14, 0.45, clamp(L / (28.0 * uCssScale), 0.0, 1.0));
+  return mix(texture(uClear, uv).rgb, texture(uBlur, uv).rgb, frost);
 }
 
-/* 形状度量 q：形状边界处 q=1，内部 q<1，由圆角矩形 SDF 反推 */
-float shapeQ(vec2 d, vec2 hs, float rad){
+/* 圆角矩形 SDF（物理像素）。所有光学效应改用 sd 的绝对距离，
+   不再按相对尺寸 q 等比缩放：玻璃变大时内部不会被拉出大范围暗渐变。 */
+float shapeSDF(vec2 d, vec2 hs, float rad){
   vec2 cc = abs(d) - (hs - vec2(rad));
-  float sd = length(max(cc, vec2(0.0))) - rad + min(max(cc.x, cc.y), 0.0);
-  return max(1.0 + sd / min(hs.x, hs.y), 0.0);
+  return length(max(cc, vec2(0.0))) - rad + min(max(cc.x, cc.y), 0.0);
 }
 /* 质心折射：从团块质心（矩形中心）向片元发散，中心趋零不偏折，
    无直边轴向分区、无 45° 断点，方向场连续 */
@@ -586,47 +751,46 @@ void main(){
     vec2 hs = s.zw;
     float rad = min(uRad[i], min(hs.x, hs.y));
     vec2 p = frag - s.xy;                    // 屏幕物理像素，矩形中心为 0
-    float q = shapeQ(p, hs, rad);
+    float minH = min(hs.x, hs.y);
+    float sd = shapeSDF(p, hs, rad);
+    float q = max(1.0 + sd / minH, 0.0);
+    float edgeIn = max(-sd, 0.0);          // 到轮廓的绝对距离（内部）
+    float edgeOut = max(sd, 0.0);          // 到轮廓的绝对距离（外部）
     float sum = exp(-0.5 * C_R * C_R * q * q);
     float aa = max(THRESH * 0.035, 0.7 * fwidth(sum));
     float mask = smoothstep(THRESH - aa, THRESH + aa, sum);
-    float dLog = log(max(sum, 1e-6) / THRESH);
-    float rimW = max(0.018, 0.7 * fwidth(dLog));
     /* 只跳过昂贵采样；导数已在上文算好，避免非均匀控制流里求 fwidth */
     if (q > 1.30) continue;
-    float outerFade = 1.0 - smoothstep(0.995, 1.10, q);
+    float outerFade = 1.0 - smoothstep(0.0, 3.0 * uCssScale, edgeOut);
     vec2 refrDir = centroidDir(p);
-    float minH = min(hs.x, hs.y);
-    /* 厚度线性控制折射带占比；小按钮按物理像素给下限，折射带仍看得见 */
+    /* 折射带按绝对像素宽度封顶，不再随玻璃面积成比例放大 */
     float band = clamp(uThickness / 0.32, 0.02, 1.0);
-    band = max(band, min(1.0, 8.0 * uCssScale / max(minH, 1.0)));
-    float qb = clamp(1.0 - (1.0 - clamp(q, 0.0, 1.0)) / band, 0.0, 1.0);
+    float bandPx = clamp(band * minH, 8.0 * uCssScale, 40.0 * uCssScale);
+    float qb = clamp(1.0 - edgeIn / bandPx, 0.0, 1.0);
     float profile = pow(qb, 4.0);
-    /* 位移峰值：大块玻璃按 0.59·min(半尺寸)（与控制台 Lmax 103px / 半尺寸
-       175px 同比例）；按钮这类小玻璃另给 24 CSS px 的绝对下限，否则等比缩小
-       后位移不足以在毛玻璃源上形成可见折射。 */
-    float Lmax = max(0.59 * minH, 24.0 * uCssScale) * (uRefraction / 0.75);
+    /* 位移峰值按绝对像素封顶：大块玻璃不再把远处暗背景拉进中心 */
+    float Lmax = min(max(0.59 * minH, 24.0 * uCssScale), 96.0 * uCssScale) * (uRefraction / 0.75);
     float L = min(Lmax * profile, 1.24 * minH + 18.0 * uCssScale);
     float dRatio = (uDispersion / 360.0) * (1.0 + 0.45 * uFrost);
     vec3 c = vec3(
-      sampleBg(frag - refrDir * L * (1.0 + dRatio)).r,
-      sampleBg(frag - refrDir * L).g,
-      sampleBg(frag - refrDir * L * (1.0 - dRatio)).b);
+      sampleBg(frag - refrDir * L * (1.0 + dRatio), L).r,
+      sampleBg(frag - refrDir * L, L).g,
+      sampleBg(frag - refrDir * L * (1.0 - dRatio), L).b);
     float lum = dot(c, vec3(0.213, 0.715, 0.072));
     c = mix(vec3(lum), c, SAT) * BRIGHT;
-    /* 每块玻璃自己的烟熏染色：中心略浓、边缘清透，保证文字可读 */
-    float inner = 1.0 - smoothstep(0.0, 0.62, q);
-    float tintA = clamp(uTint[i].a * (1.0 + 0.60 * inner), 0.0, 0.82);
+    /* 低强度均匀烟熏：不再按相对尺寸在中心加浓，
+       大面积玻璃内部不会再出现「中心黑块 / 渐变阴影」 */
+    float tintA = clamp(uTint[i].a * 0.58, 0.0, 0.34);
     c = mix(c, uTint[i].rgb, tintA);
-    /* 边缘亮带由 dLog 定义，落在轮廓内约 0.5% 处 */
-    float rim = exp(-pow((dLog - 0.030) / rimW, 2.0)) * outerFade;
+    /* 边缘亮带固定约 1.6 CSS px，与玻璃面积无关 */
+    float rim = exp(-pow(edgeIn / (1.6 * uCssScale), 2.0)) * outerFade;
     float hlDir = 0.55 + 0.45 * abs(dot(refrDir, normalize(vec2(0.7071, -0.7071))));
     c += vec3(1.0, 0.98, 0.94) * rim * hlDir * HIGHLIGHT * mask;
     c = clamp(c, 0.0, 1.0);
     float grain = fract(sin(dot(frag, vec2(12.9898, 78.233))) * 43758.5453);
     c += (grain - 0.5) * 0.006;
-    /* 轮廓外软投影环：透明叠加层只输出 alpha，不重复铺一遍背景 */
-    float shadowRing = exp(-pow((dLog + 0.35) / 0.48, 2.0));
+    /* 轮廓外软投影环固定约 6 CSS px，不随面积放大成一圈渐变阴影 */
+    float shadowRing = exp(-pow(edgeOut / (6.0 * uCssScale), 2.0));
     float shadow = SHADOW_AMT * shadowRing * (1.0 - mask);
     float aBase = clamp(mask + shadow, 0.0, 1.0);
     vec3 col = mix(vec3(0.02, 0.03, 0.05), c, mask / max(aBase, 1e-4));
@@ -647,7 +811,12 @@ const PRESETS = {
   ultra:    { label: '电影', dpr: 2.0,  scale: 1.0,  maxPixels: 2600000, dynamic: false },
   high:     { label: '高',   dpr: 1.5,  scale: 0.85, maxPixels: 1700000, dynamic: false },
   balanced: { label: '平衡', dpr: 1.0,  scale: 0.68, maxPixels: 1050000, dynamic: false },
-  low:      { label: '流畅', dpr: 1.0,  scale: 0.48, maxPixels: 620000,  dynamic: false }
+  low:      { label: '流畅', dpr: 1.0,  scale: 0.48, maxPixels: 620000,  dynamic: false },
+  /* 固定分辨率档：按标准像素总量 + 当前画布宽高比锁定渲染分辨率，
+     不受 dpr / 动态伸缩 / scale 覆盖影响；实际值仍受设备 GL 上限约束。 */
+  '2k':     { label: '2K', dpr: 1.0, scale: 1.0, fixedPixels: 2560 * 1440,  maxPixels: Math.ceil(2560 * 1440 * 1.02),  dynamic: false },
+  '4k':     { label: '4K', dpr: 1.0, scale: 1.0, fixedPixels: 3840 * 2160,  maxPixels: Math.ceil(3840 * 2160 * 1.02),  dynamic: false },
+  '8k':     { label: '8K', dpr: 1.0, scale: 1.0, fixedPixels: 7680 * 4320,  maxPixels: Math.ceil(7680 * 4320 * 1.02),  dynamic: false }
 };
 
 function showFatal(message){
@@ -791,24 +960,55 @@ function initGL(){
   return true;
 }
 
+/* 固定分辨率档：把标称像素总量按画布宽高比拆成宽高，再受设备 GL 上限
+   与纹理内存预算约束。返回 [w,h] 与是否被迫降级。 */
+let glCaps = null;
+function fixedResolution(preset, cssW, cssH){
+  if (!glCaps){
+    glCaps = {
+      tex: gl.getParameter(gl.MAX_TEXTURE_SIZE) || 8192,
+      rb:  gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 8192
+    };
+  }
+  const aspect = cssW / Math.max(1, cssH);
+  let w = Math.sqrt(preset.fixedPixels * aspect);
+  let h = Math.sqrt(preset.fixedPixels / aspect);
+  const cap = Math.min(glCaps.tex, glCaps.rb, 16384);
+  let k = Math.min(1, cap / Math.max(w, h));
+  // scene(HDR 或 LDR) + ldr/glassA/glassB(RGBA8) + bloom(1/4 边长)
+  const bpp = (glFormat.internal === gl.RGBA16F ? 8 : 4) * 1.0625 + 12;
+  // 默认 384MB 纹理预算，避免 8K 在低端设备直接 OOM；
+  // 想强行开满可用 ?maxmem=1024（单位 MB，风险自负）。
+  const budget = clamp(Number(params.get('maxmem') || 384), 64, 2048) * 1024 * 1024;
+  k = Math.min(k, Math.sqrt(budget / (w * h * bpp)));
+  w = Math.max(320, Math.round(w * k));
+  h = Math.max(200, Math.round(h * k));
+  return [w, h];
+}
+
 function resize(force = false){
   if (!gl || !programs) return;
   const cssW = Math.max(1, dom.canvas.clientWidth || window.innerWidth);
   const cssH = Math.max(1, dom.canvas.clientHeight || window.innerHeight);
   const preset = PRESETS[state.quality] || PRESETS.auto;
-  const rawDpr = window.devicePixelRatio || 1;
-  const baseDpr = preset.dynamic ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, preset.dpr);
-  const dpr = state.dprOverride != null ? clamp(state.dprOverride, 0.5, 3) : baseDpr;
-  let cw = Math.max(320, Math.round(cssW * dpr));
-  let ch = Math.max(200, Math.round(cssH * dpr));
-  const canvasCap = 3400000;
-  if (cw * ch > canvasCap){
-    const k = Math.sqrt(canvasCap / (cw * ch)); cw = Math.round(cw * k); ch = Math.round(ch * k);
+  let cw, ch;
+  if (preset.fixedPixels){
+    [cw, ch] = fixedResolution(preset, cssW, cssH);
+  } else {
+    const rawDpr = window.devicePixelRatio || 1;
+    const baseDpr = preset.dynamic ? Math.min(rawDpr, 1.25) : Math.min(rawDpr, preset.dpr);
+    const dpr = state.dprOverride != null ? clamp(state.dprOverride, 0.5, 3) : baseDpr;
+    cw = Math.max(320, Math.round(cssW * dpr));
+    ch = Math.max(200, Math.round(cssH * dpr));
+    const canvasCap = 3400000;
+    if (cw * ch > canvasCap){
+      const k = Math.sqrt(canvasCap / (cw * ch)); cw = Math.round(cw * k); ch = Math.round(ch * k);
+    }
   }
   if (force || dom.canvas.width !== cw || dom.canvas.height !== ch){
     dom.canvas.width = cw; dom.canvas.height = ch;
   }
-  let scale = state.scaleOverride != null ? state.scaleOverride : state.renderScale;
+  let scale = preset.fixedPixels ? 1.0 : (state.scaleOverride != null ? state.scaleOverride : state.renderScale);
   scale = clamp(scale, 0.25, 1.0);
   let sw = Math.max(280, Math.round(cw * scale));
   let sh = Math.max(170, Math.round(ch * scale));
@@ -1041,6 +1241,7 @@ function updateStatus(force = false){
   const depth = insidePoolXZ(state.pos.x, state.pos.z) ? Math.max(0, WATER_Y - g) : 0;
   dom.depthVal.textContent = depth > 0.02 ? depth.toFixed(2) : '0.00';
   dom.fpsVal.textContent = state.fpsShown > 0 ? String(Math.min(240, Math.round(state.fpsShown))) : '--';
+  dom.resVal.textContent = layout && layout.sw ? `${layout.sw}×${layout.sh}` : '--';
   dom.zoneName.style.color = 'rgba(245,236,214,.92)';
 }
 
@@ -1061,9 +1262,156 @@ function toggleClean(force){
   } else {
     showToast('界面已恢复', 1300);
   }
+  layoutUI();
 }
 
 /* ── quality, resize, UI wiring ────────────────────────────── */
+/* 液态弹性：质量-弹簧-阻尼数值积分（半隐式欧拉，固定 1/240s 子步长）。
+   a = -ω²(X-1) - 2ζω·v，X 从 0 冲向静止位 1。前两次弹用欠阻尼 ζ=.4、慢 ω；
+   第 2 次弹到达后切临界阻尼 ζ=1、快 ω₂，三段节奏接近均匀，让力度指数衰减、
+   位置单调渐近静止位，到位置力度刚好为 0，不截断惯性、不来回弹。
+   稀疏帧也按真实时间做子步进积分，形状落在连续曲线上，不会一跳一跳。
+   形变由位移 d 与速度 v 共同驱动：冲出时被纵向拉长、回弹时横向压扁。
+   逐帧写 inline transform —— WebGL 玻璃 pass 每帧读 getBoundingClientRect /
+   borderRadius，因此形变同步变成真实的玻璃折射形变。 */
+const JELLY_REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const jellyAnims = new Set();
+let jellyRunning = false;
+const jellyStyle = el => {
+  el.style.transform=''; el.style.opacity=''; el.style.borderRadius='';
+  el.classList.remove('jelly');
+};
+function jellyTick(){
+  const now=performance.now();
+  for (const a of Array.from(jellyAnims)){
+    if (now < a.t0+a.delay) continue;
+    const dt=Math.min((now-a.last)/1000,0.10);
+    a.last=now;
+    let remain=dt;
+    while (remain>0){ const h=Math.min(remain,1/240); a.step(h); remain-=h; }
+    a.apply();
+    /* 只在弹簧自身力度也衰减到近乎 0 时收尾，不中途截断惯性 */
+    if (now-a.t0-a.delay>=a.dur || (Math.abs(a.X-1)<0.0004 && Math.abs(a.v)<0.004)) jellyFinish(a);
+  }
+  if (jellyAnims.size) setTimeout(jellyTick,16); else jellyRunning=false;
+}
+function jellyFinish(a){
+  if (!jellyAnims.has(a)) return;
+  jellyAnims.delete(a);
+  a.apply();                                          // X/v 保持弹簧自然到达的值，不硬改
+  a.done&&a.done();
+  if (!Array.from(jellyAnims).some(x=>x.el===a.el)){
+    /* 停在静止 inline 值并保留 .jelly（禁用 CSS transition），
+       避免合成器过渡时间轴被节流时玻璃形状卡在最后一次过冲上 */
+    a.el.style.transform='translateY(0px) scale(1,1)';
+    a.el.style.borderRadius='';
+    a.el.style.opacity=String(a.endOp);
+  }
+}
+function jellyStart(a){
+  jellyAnims.add(a);
+  a.apply();
+  if (!jellyRunning){ jellyRunning=true; setTimeout(jellyTick,16); }
+  setTimeout(()=>jellyFinish(a), a.dur*3+400);   // 兜底，防止状态卡在 closing
+}
+function cancelJelly(el){
+  if (!el) return;
+  for (const a of Array.from(jellyAnims)) if (a.el===el){ jellyAnims.delete(a); jellyStyle(el); }
+}
+function jellyIn(el,o){
+  if (JELLY_REDUCE || !el) return;
+  cancelJelly(el);
+  el.classList.add('jelly');
+  const omega=o.omega||18, zeta=o.zeta||.45;
+  const ax=o.ax, ay=o.ay, ty=o.ty||0, rad=o.rad||16, radJ=o.radJelly||30, fade=o.fade||3.4;
+  const a={el,endOp:1,t0:performance.now(),last:performance.now(),delay:o.delay||0,
+           dur:o.dur||1200,X:0,v:o.v0||0,turns:0,phase:1,omega2:o.omega2||20,
+    step(h){
+      /* 前两次弹用欠阻尼 ω≈14（涌出与回弹都放慢，不再一窜一收）；
+         第二次弹（回弹谷）到达后切临界阻尼 ω₂=20（收敛比回弹快，
+         避免尾巴拖太久），位置和速度都不改写，让力度指数衰减到 0。
+         临界阻尼不会再过冲，严格 2 次弹且没有「带着惯性被摁停」。 */
+      const w=this.phase===2?this.omega2:omega;
+      const z=this.phase===2?1:zeta;
+      const prevV=this.v;
+      const acc=-w*w*(this.X-1)-2*z*w*this.v;
+      this.v+=acc*h; this.X+=this.v*h;
+      if (this.phase===1 && this.v*prevV<0){   // 速度换号 = 一次极值 = 一次「弹」
+        this.turns++;
+        if (this.turns>=2) this.phase=2;
+      }
+    },
+    apply(){
+      const d=this.X-1;
+      const vel=clamp(this.v/omega,-.45,.45);          // 归一化速度
+      const stretch=vel*.42;                            // 速度带来的 Q 弹拉伸
+      const sx=clamp(1+d*ax-stretch*.55,.05,2.2);
+      const sy=clamp(1+d*ay+stretch*.55,.05,2.2);
+      el.style.transform=`translateY(${(ty*(1-this.X)).toFixed(2)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+      el.style.borderRadius=`${(rad+Math.abs(d)*radJ+Math.abs(vel)*8).toFixed(1)}px`;
+      el.style.opacity=clamp(this.X*fade,0,1).toFixed(3);
+    }};
+  jellyStart(a);
+}
+function jellyOut(el,cb){
+  if (JELLY_REDUCE || !el){ cb&&cb(); return; }
+  cancelJelly(el);
+  el.classList.add('jelly');
+  const a={el,endOp:0,t0:performance.now(),last:performance.now(),delay:0,dur:190,X:1,v:0,
+    step(h){ this.X=Math.max(0,this.X-h/0.19); },      // 单段收缩，无回弹
+    apply(){
+      const e=1-this.X, c=1-Math.pow(1-e,3);           // easeOutCubic
+      el.style.transform=`translateY(${(4*c).toFixed(2)}px) scale(${(1-.14*c).toFixed(4)},${(1-.20*c).toFixed(4)})`;
+      el.style.opacity=(1-c).toFixed(3);
+    }};
+  a.done=cb;
+  jellyStart(a);
+}
+
+/* 高分辨率档确认：4K / 8K 像素量大，低性能设备可能发热卡顿 */
+let pendingQuality = null;
+const CONFIRM_QUALITIES = new Set(['4k', '8k']);
+function confirmOpen(){ return dom.confirmOverlay.classList.contains('show') && !dom.confirmOverlay.classList.contains('closing'); }
+function askQualityConfirm(q){
+  pendingQuality = q;
+  dom.confirmTitle.textContent = `${qualityLabel(q)} 画质`;
+  cancelJelly(dom.confirmCard);
+  dom.confirmOverlay.classList.remove('closing');
+  dom.confirmOverlay.classList.add('show');
+  dom.confirmOverlay.setAttribute('aria-hidden', 'false');
+  /* 卡片：宽而薄的一滩水涌出 → 过冲(弹1) → 回弹(弹2) → 归位。
+     两个按钮不再各自弹，随卡片一起变形，避免多个元素错开弹显得「弹好多次」 */
+  jellyIn(dom.confirmCard,{dur:1200,ax:.44,ay:.80,omega:13.2,zeta:.40,omega2:20,ty:14,rad:20,radJelly:40,fade:4});
+  dom.confirmCancel.focus();
+}
+function closeQualityConfirm(){
+  pendingQuality = null;
+  dom.confirmOverlay.classList.add('closing');
+  dom.confirmOverlay.setAttribute('aria-hidden', 'true');
+  jellyOut(dom.confirmCard,()=>{
+    dom.confirmOverlay.classList.remove('show');
+    dom.confirmOverlay.classList.remove('closing');
+    cancelJelly(dom.confirmCard);
+  });
+  dom.btnQuality.focus();
+}
+function commitQualityConfirm(){
+  const q = pendingQuality;
+  closeQualityConfirm();
+  if (!q) return;
+  applyQuality(q);
+  showQualityToast(q);
+}
+function showQualityToast(q){
+  const p = PRESETS[q];
+  let suffix = q === 'auto' ? ' · 随帧率伸缩' : '';
+  if (p && p.fixedPixels){
+    const px = dom.canvas.width * dom.canvas.height;
+    const limited = px < p.fixedPixels * 0.98 ? ' · 设备上限' : '';
+    suffix = ` · ${dom.canvas.width}×${dom.canvas.height}${limited}`;
+  }
+  showToast(`画质已切换：${qualityLabel(q)}${suffix}`, 1700);
+}
 function qualityLabel(q){ return (PRESETS[q] || PRESETS.auto).label; }
 function updateQualityUI(){
   dom.qualityLabel.textContent = qualityLabel(state.quality);
@@ -1078,11 +1426,27 @@ function applyQuality(q){
   state.autoAccum = 0; state.autoFrames = 0;
   updateQualityUI();
   resize(true);
+  updateStatus(true);
 }
 function openQuality(open){
-  state.qualityOpen = open;
-  dom.qualityWrap.classList.toggle('open', open);
-  dom.btnQuality.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open === state.qualityOpen && !dom.qualityWrap.classList.contains('closing')) return;
+  cancelJelly(dom.qualityMenu);
+  if (open){
+    dom.qualityWrap.classList.remove('closing');
+    state.qualityOpen = true;
+    dom.qualityWrap.classList.add('open');
+    dom.btnQuality.setAttribute('aria-expanded','true');
+    /* 从「画质」按钮下方的小液团膨胀展开 → 过冲(弹1) → 回弹(弹2) → 归位 */
+    jellyIn(dom.qualityMenu,{dur:1200,ax:.74,ay:.62,omega:14,zeta:.40,omega2:20,ty:-13,rad:16,radJelly:34});
+  } else {
+    state.qualityOpen = false;
+    dom.btnQuality.setAttribute('aria-expanded','false');
+    dom.qualityWrap.classList.add('closing');
+    jellyOut(dom.qualityMenu,()=>{
+      dom.qualityWrap.classList.remove('closing');
+      dom.qualityWrap.classList.remove('open');
+    });
+  }
 }
 function requestLock(){
   if (!dom.canvas.requestPointerLock){ showToast('当前浏览器不支持鼠标锁定 · 拖动画面仍可环视'); return; }
@@ -1275,6 +1639,9 @@ const glass = {
 };
 
 function glassTintFor(el){
+  if (el === dom.confirmGo) return [0.90, 0.85, 0.72, 0.32];    // ivory milk glass, same family as 进入漫游
+  if (el === dom.confirmCancel) return [0.047, 0.065, 0.058, 0.24];
+  if (el === dom.confirmCard) return [0.045, 0.058, 0.052, 0.52];
   if (el === dom.btnLock) return [0.90, 0.85, 0.72, 0.30];      // ivory milk glass
   if (el === dom.joyKnob) return [0.90, 0.85, 0.72, 0.32];
   if (el === dom.qualityMenu) return [0.047, 0.061, 0.055, 0.48];
@@ -1290,7 +1657,9 @@ function glassTintFor(el){
 function collectGlassShapes(){
   if (!glass.els){
     const top = Array.from(document.querySelectorAll('#topbar .pill-btn'));
-    glass.els = [dom.status, dom.hint, dom.btnLock, ...top, dom.qualityMenu,
+    // 确认弹窗排最前：出现时优先占用 GLASS_MAX 名额，保证按钮一定是玻璃材质
+    glass.els = [dom.confirmCard, dom.confirmCancel, dom.confirmGo,
+      dom.status, dom.hint, dom.btnLock, ...top, dom.qualityMenu,
       dom.joyBase, dom.joyKnob, dom.lockTip, dom.toast, dom.btnRestore];
   }
   const styleCache = new Map(), effCache = new Map();
@@ -1526,6 +1895,9 @@ function updatePerf(dt){
 function tick(nowMs){
   rafId = requestAnimationFrame(tick);
   if (document.hidden || state.failed) { lastNow = nowMs; return; }
+  /* 每帧核对窗口尺寸：软件渲染或 WebView 里 resize 事件与定时器可能被长时间
+     推迟，这一层兜底保证尺寸一变布局最终必定重排（开销仅两次属性比较）。 */
+  if (layoutUI.lastW !== window.innerWidth || layoutUI.lastH !== window.innerHeight) layoutUI();
   if (!lastNow) lastNow = nowMs;
   let dt = (nowMs - lastNow) / 1000; lastNow = nowMs;
   dt = clamp(dt, 0.001, 0.08);
@@ -1557,12 +1929,20 @@ function lockPointerMove(e){
   if (state.tour) setTour(false, true);
 }
 function wireInput(){
+  setJoy(joyOn, true);   // state 已就绪后再应用显隐，避免 TDZ
+  layoutUI();
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
     if (e.code === 'KeyH' && !e.repeat){ toggleClean(); return; }
+    if (e.code === 'KeyJ' && !e.repeat){ setJoy(!joyOn); return; }
     if (e.code === 'KeyP' && !e.repeat){ saveSnapshot(); return; }
     if (e.code === 'KeyT' && !e.repeat){ setTour(!state.tour); return; }
     if (e.code === 'KeyR' && !e.repeat){ resetView(); return; }
+    if (confirmOpen()){
+      if (e.code === 'Escape'){ closeQualityConfirm(); e.preventDefault(); return; }
+      if (e.code === 'Enter' || e.code === 'Space'){ commitQualityConfirm(); e.preventDefault(); return; }
+      return;
+    }
     if (e.code === 'Escape' && state.qualityOpen){ openQuality(false); return; }
     if (MOVE_CODES.has(e.code)){
       state.keys.add(e.code);
@@ -1641,6 +2021,7 @@ function wireInput(){
   dom.btnReset.addEventListener('click', resetView);
   dom.btnFull.addEventListener('click', toggleFullscreen);
   if (dom.btnUI) dom.btnUI.addEventListener('click', () => toggleClean());
+  dom.btnJoy.addEventListener('click', e => { e.stopPropagation(); setJoy(!joyOn); });
   dom.btnRestore.addEventListener('click', () => toggleClean(false));
   dom.btnQuality.addEventListener('click', e => { e.stopPropagation(); openQuality(!state.qualityOpen); });
   dom.qualityMenu.addEventListener('click', e => {
@@ -1650,11 +2031,21 @@ function wireInput(){
     const q = b.dataset.q;
     openQuality(false);
     if (q === 'photo'){ toggleClean(true); return; }
+    if (CONFIRM_QUALITIES.has(q) && state.quality !== q){
+      askQualityConfirm(q);
+      return;
+    }
     applyQuality(q);
-    showToast(`画质已切换：${qualityLabel(q)}${q === 'auto' ? ' · 随帧率伸缩' : ''}`, 1700);
+    showQualityToast(q);
   });
   document.addEventListener('pointerdown', e => {
+    if (confirmOpen()) return;
     if (state.qualityOpen && !dom.qualityWrap.contains(e.target)) openQuality(false);
+  });
+  dom.confirmCancel.addEventListener('click', () => closeQualityConfirm());
+  dom.confirmGo.addEventListener('click', () => commitQualityConfirm());
+  dom.confirmOverlay.addEventListener('click', e => {
+    if (e.target === dom.confirmOverlay) closeQualityConfirm();
   });
 
   /* touch joystick */
@@ -1682,10 +2073,20 @@ function wireInput(){
   dom.joyBase.addEventListener('pointercancel', e => { if (state.touch.joyId === e.pointerId) joyReset(); });
   dom.joyBase.addEventListener('lostpointercapture', () => { if (state.touch.joyId !== null) joyReset(); });
 
-  window.addEventListener('resize', () => resize());
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => resize());
-  window.addEventListener('orientationchange', () => setTimeout(() => resize(true), 250));
-  document.addEventListener('fullscreenchange', () => setTimeout(() => resize(true), 80));
+  /* resize 事件可能在尺寸生效前先到一次，故补 rAF + 短延时两次重排；
+     ResizeObserver 在布局真正落定后再兜底一次，杜绝动态改窗口后残留旧布局 */
+  const onResize = () => {
+    resize(); layoutUI();
+    requestAnimationFrame(() => layoutUI());
+    setTimeout(layoutUI, 140);
+  };
+  if (window.ResizeObserver){
+    try { new ResizeObserver(() => layoutUI()).observe(dom.canvas); } catch (err){}
+  }
+  window.addEventListener('resize', onResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', () => setTimeout(() => { resize(true); layoutUI(); }, 250));
+  document.addEventListener('fullscreenchange', () => setTimeout(() => { resize(true); layoutUI(); }, 80));
   dom.canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     showToast('显卡暂时收回了画布，正在等待恢复…', 5000);
