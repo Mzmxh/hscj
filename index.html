@@ -46,17 +46,17 @@ body.locked #gl{cursor:none}
 #brand p{margin:0;font-size:11.5px;letter-spacing:.15em;color:rgba(245,236,214,.63);text-shadow:0 1px 12px rgba(0,0,0,.45)}
 
 /* ── top controls ──────────────────────────────────────────── */
-#topbar{position:absolute;z-index:7;top:var(--topbar-top);right:26px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:var(--topbar-max);transition:opacity .6s ease}
-.pill-btn{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);font-size:11.5px;letter-spacing:.06em;white-space:nowrap;color:rgba(245,236,214,.88);box-shadow:0 4px 22px rgba(0,0,0,.1);transition:background .25s,border-color .25s,color .25s,transform .25s}
+#topbar{position:absolute;z-index:22;top:var(--topbar-top);right:26px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:var(--topbar-max);transition:opacity .6s ease}
+.pill-btn{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);font-size:11.5px;letter-spacing:.06em;white-space:nowrap;color:rgba(245,236,214,.88);box-shadow:0 4px 22px rgba(0,0,0,.1);transition:background .25s,border-color .25s,color .25s,filter .25s}
 .pill-btn:hover{background:rgba(31,43,39,.6);border-color:rgba(255,246,224,.34);color:#fff8e7}
-.pill-btn:active{transform:translateY(1px)}
+.pill-btn:active{filter:brightness(1.12)}
 .pill-btn .dot{width:5px;height:5px;border-radius:50%;background:var(--faint);transition:background .25s,box-shadow .25s}
 .pill-btn.on{background:rgba(52,54,48,.66);border-color:rgba(242,235,216,.46);color:#fffaf0}
 .pill-btn.on .dot{background:#f1e7d0;box-shadow:0 0 8px rgba(242,234,212,.62)}
 .pill-btn small{font-size:10px;letter-spacing:.08em;opacity:.68}
 .pill-btn svg{width:13px;height:13px;flex:0 0 auto;opacity:.82}
-#qualityWrap{position:relative}
-#qualityMenu{position:absolute;right:0;top:42px;min-width:218px;padding:7px;border-radius:16px;border:1px solid rgba(255,246,224,.19);background:rgba(14,21,19,.82);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 16px 48px rgba(0,0,0,.36);opacity:0;visibility:hidden;transform:translateY(-5px) scale(.98);transform-origin:top right;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+#qualityWrap{position:relative;z-index:2}
+#qualityMenu{position:absolute;right:0;top:42px;min-width:218px;padding:7px;max-height:calc(100vh - var(--topbar-top) - 62px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;border:1px solid rgba(255,246,224,.19);background:rgba(14,21,19,.82);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 16px 48px rgba(0,0,0,.36);opacity:0;visibility:hidden;transform:translateY(-5px) scale(.98);transform-origin:top right;transition:opacity .2s ease,transform .2s ease,visibility .2s}
 #qualityWrap.open #qualityMenu{opacity:1;visibility:visible;transform:none}
 #qualityMenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;padding:9px 11px;border-radius:10px;text-align:left;font-size:12px;letter-spacing:.04em;color:rgba(245,236,214,.78)}
 #qualityMenu button:hover{background:rgba(255,246,224,.08);color:#fff}
@@ -64,6 +64,12 @@ body.locked #gl{cursor:none}
 #qualityMenu button small{font-size:10px;color:rgba(245,236,214,.44);letter-spacing:.03em}
 #qualityMenu .qhead{padding:5px 11px 7px;font-size:9.5px;letter-spacing:.2em;color:var(--faint)}
 #qualityMenu .qsep{height:1px;margin:5px 8px;background:rgba(255,246,224,.1)}
+/* 矮屏（手机横屏等）压缩菜单，保证新增的「超级」项不用滚动就能看到 */
+@media (max-height:520px){
+  #qualityMenu button{padding:5px 11px;font-size:11px}
+  #qualityMenu .qhead{display:none}
+  #qualityMenu .qsep{margin:3px 8px}
+}
 
 /* ── status, hints ─────────────────────────────────────────── */
 #status{position:absolute;z-index:5;left:var(--ui-left);bottom:var(--status-bottom);display:flex;align-items:stretch;gap:0;pointer-events:none;border-radius:12px;border:1px solid rgba(255,246,224,.11);background:linear-gradient(120deg,rgba(11,19,17,.44),rgba(11,19,17,.22));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .6s ease;transform:scale(var(--ui-scale));transform-origin:bottom left;overflow:hidden}
@@ -89,7 +95,7 @@ body.locked #lockTip{opacity:1;transform:translate(-50%,0)}
 #crosshair:before{left:8px;top:3px;width:1px;height:12px}
 #crosshair:after{left:3px;top:8px;width:12px;height:1px}
 body.locked #crosshair{opacity:.55}
-#toast{position:absolute;z-index:20;left:50%;top:24px;transform:translate(-50%,-12px);padding:9px 16px;border-radius:999px;border:1px solid rgba(255,246,224,.17);background:rgba(13,21,19,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:11.5px;letter-spacing:.06em;color:rgba(255,247,229,.88);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+#toast{position:absolute;z-index:21;left:50%;top:24px;transform:translate(-50%,-12px);padding:9px 16px;border-radius:999px;border:1px solid rgba(255,246,224,.17);background:rgba(13,21,19,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:11.5px;letter-spacing:.06em;color:rgba(255,247,229,.88);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ── clean photo mode ──────────────────────────────────────── */
@@ -165,12 +171,32 @@ body.ui-short .status-item{padding-top:6px;padding-bottom:6px}
    WebGL 液态玻璃 pass 每帧读 DOM 的 getBoundingClientRect / borderRadius，
    所以 transform 与 radius 动画会同步变成真实的玻璃形变。 */
 #qualityMenu.jelly,#confirmCard.jelly,.confirm-btn.jelly{transition:none !important}
+/* 容器承载 (sx,sy) 形变，文字层只做等比归一化补偿：
+   位置随容器一起拉伸/压扁（同步），字形保持等比不歪；
+   玻璃 pass 读同一个 rect，中心与半宽高天然一致。 */
+/* 只把弹窗卡片的缩放中心统一到 center（与玻璃 shape 的中心场一致）；
+   菜单保留 CSS 的 top right —— 从画质按钮下方涌出的观感不能变 */
+#confirmCard.jelly{transform-origin:center center !important}
+.no-warp{transform-origin:center center;will-change:transform;line-height:1;white-space:nowrap}
+span.no-warp,small.no-warp{display:inline-flex;align-items:center;justify-content:center}
+/* 按钮内部改为 flex 居中：不受中文字形基线 / 字体度量影响，
+   文字严格在按钮正中，不会偏下 */
+.confirm-btn,.load-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+/* 顶栏胶囊按钮内的文字 / 小字 / 圆点 / 图标统一做严格 flex 居中：
+   与弹窗按钮同一套处理，不受中文字体 ascent/descent 度量影响而偏下；
+   显式冻结 transform，避免 :active 的 translateY 在低帧率（超级档）下
+   过渡残留，或任何继承变换把整行内容带歪。 */
+.pill-btn{justify-content:center}
+.pill-btn>span,.pill-btn>small,.pill-btn>svg,.pill-btn>.dot{
+  display:inline-flex;align-items:center;justify-content:center;
+  line-height:1;vertical-align:middle;transform:none !important;flex:0 0 auto}
+.pill-btn>.dot{width:5px;height:5px}
 #confirmOverlay.closing{pointer-events:none}
 
 /* ── high resolution confirmation ─────────────────────────── */
 #confirmOverlay{position:absolute;inset:0;z-index:24;will-change:opacity;transform:translateZ(0);display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,13,12,.22);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s}
 #confirmOverlay.show{opacity:1;visibility:visible;pointer-events:auto}
-#confirmCard{width:min(360px,calc(100vw - 40px));padding:24px 24px 20px;border-radius:20px;border:1px solid rgba(255,246,224,.19);background:rgba(14,21,19,.82);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 18px 60px rgba(0,0,0,.42);text-align:center;transform:translateY(8px) scale(.98);transition:transform .28s cubic-bezier(.2,.6,.2,1)}
+#confirmCard{width:min(360px,calc(100vw - 40px));padding:24px 24px 20px;overflow:hidden;border-radius:20px;border:1px solid rgba(255,246,224,.19);background:rgba(14,21,19,.82);-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 18px 60px rgba(0,0,0,.42);text-align:center;transform:translateY(8px) scale(.98);transition:transform .28s cubic-bezier(.2,.6,.2,1)}
 #confirmOverlay.show #confirmCard{transform:none}
 .confirm-kicker{font-size:9.5px;letter-spacing:.24em;color:var(--aqua);opacity:.75}
 #confirmTitle{margin:10px 0 12px;font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:.05em;color:#f5ecd6}
@@ -180,6 +206,17 @@ body.ui-short .status-item{padding-top:6px;padding-bottom:6px}
 .confirm-btn:hover{filter:brightness(1.12)}
 .confirm-btn:active{transform:translateY(1px)}
 #confirmGo{background:linear-gradient(120deg,#f6e8c8,#e9d5a5);color:#26312c;font-weight:650;border-color:transparent}
+.load-picker{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,246,224,.12)}
+.load-picker[hidden]{display:none}
+.load-label{font-size:9.5px;letter-spacing:.18em;color:rgba(245,236,214,.52);margin-bottom:9px}
+.load-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.load-btn{height:30px;min-width:62px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,246,224,.22);
+  background:rgba(255,246,224,.09);font-size:11px;letter-spacing:.05em;color:rgba(245,236,214,.86);
+  transition:filter .2s,background .2s,border-color .2s}
+.load-btn:hover{filter:brightness(1.12)}
+.load-btn.sel{background:linear-gradient(120deg,#f6e8c8,#e9d5a5);color:#26312c;font-weight:650;border-color:transparent}
+#confirmCard.jelly .load-btn,#qualityMenu.jelly{transition:none !important}
+@media (max-width:400px){.load-btn{min-width:54px;padding:0 9px}}
 @media (max-width:400px){#confirmCard{padding:20px 18px 16px}.confirm-btn{min-width:92px}}
 @media (prefers-reduced-motion:reduce){#confirmCard,#confirmOverlay{transition-duration:.01s}}
 
@@ -264,19 +301,20 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
         <span class="dot"></span><span>画质</span><small id="qualityLabel">自动</small>
       </button>
       <div id="qualityMenu" role="menu" aria-label="画质选项">
-        <div class="qhead">RENDER QUALITY</div>
-        <button type="button" data-q="auto" role="menuitem"><span>自动</span><small>随帧率伸缩</small></button>
-        <button type="button" data-q="ultra" role="menuitem"><span>电影</span><small>全分辨率 · 更细腻</small></button>
-        <button type="button" data-q="high" role="menuitem"><span>高</span><small>清晰 · 推荐</small></button>
-        <button type="button" data-q="balanced" role="menuitem"><span>平衡</span><small>省电 · 也很美</small></button>
-        <button type="button" data-q="low" role="menuitem"><span>流畅</span><small>核显友好</small></button>
+        <div class="qhead no-warp">RENDER QUALITY</div>
+        <button type="button" data-q="auto" role="menuitem"><span class="no-warp">自动</span><small class="no-warp">随帧率伸缩</small></button>
+        <button type="button" data-q="ultra" role="menuitem"><span class="no-warp">电影</span><small class="no-warp">全分辨率 · 更细腻</small></button>
+        <button type="button" data-q="high" role="menuitem"><span class="no-warp">高</span><small class="no-warp">清晰 · 推荐</small></button>
+        <button type="button" data-q="balanced" role="menuitem"><span class="no-warp">平衡</span><small class="no-warp">省电 · 也很美</small></button>
+        <button type="button" data-q="low" role="menuitem"><span class="no-warp">流畅</span><small class="no-warp">核显友好</small></button>
         <div class="qsep"></div>
-        <div class="qhead">固定分辨率</div>
-        <button type="button" data-q="2k" role="menuitem"><span>2K</span><small>2560 × 1440</small></button>
-        <button type="button" data-q="4k" role="menuitem"><span>4K</span><small>3840 × 2160</small></button>
-        <button type="button" data-q="8k" role="menuitem"><span>8K</span><small>7680 × 4320</small></button>
+        <div class="qhead no-warp">固定分辨率</div>
+        <button type="button" data-q="2k" role="menuitem"><span class="no-warp">2K</span><small class="no-warp">2560 × 1440</small></button>
+        <button type="button" data-q="4k" role="menuitem"><span class="no-warp">4K</span><small class="no-warp">3840 × 2160</small></button>
+        <button type="button" data-q="8k" role="menuitem"><span class="no-warp">8K</span><small class="no-warp">7680 × 4320</small></button>
+        <button type="button" data-q="super" role="menuitem"><span class="no-warp">超级</span><small class="no-warp">极限压榨 · 5 重确认</small></button>
         <div class="qsep"></div>
-        <button type="button" data-q="photo" role="menuitem"><span>净化界面</span><small>快捷键 H</small></button>
+        <button type="button" data-q="photo" role="menuitem"><span class="no-warp">净化界面</span><small class="no-warp">快捷键 H</small></button>
       </div>
     </div>
     <button class="pill-btn" id="btnFull" type="button" title="全屏">
@@ -316,12 +354,16 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
   <!-- 高分辨率档确认：低性能设备可能会发热卡顿 -->
   <div id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-hidden="true">
     <div id="confirmCard">
-      <div class="confirm-kicker">RENDER QUALITY</div>
-      <h2 id="confirmTitle">4K 画质</h2>
-      <p>低性能设备可能会导致发热卡顿，请谨慎选择。</p>
+      <div class="confirm-kicker no-warp" id="confirmKicker">RENDER QUALITY</div>
+      <h2 class="no-warp" id="confirmTitle">4K 画质</h2>
+      <p class="no-warp" id="confirmMsg">低性能设备可能会导致发热卡顿，请谨慎选择。</p>
+      <div class="load-picker" id="loadPicker" hidden>
+        <div class="load-label no-warp">压榨强度 · 每帧子像素采样</div>
+        <div class="load-row" id="loadRow"></div>
+      </div>
       <div class="confirm-actions">
-        <button class="confirm-btn" id="confirmCancel" type="button">取消</button>
-        <button class="confirm-btn" id="confirmGo" type="button">继续</button>
+        <button class="confirm-btn" id="confirmCancel" type="button"><span class="no-warp">取消</span></button>
+        <button class="confirm-btn" id="confirmGo" type="button"><span class="no-warp">继续</span></button>
       </div>
     </div>
   </div>
@@ -355,13 +397,29 @@ body.glass-ready .pill-btn,body.glass-ready #hint,body.glass-ready #status{text-
    caustics, sun shadows, bloom and filmic grading.
    ═══════════════════════════════════════════════════════════════ */
 
-const SCENE_FRAG = "#version 300 es\nprecision highp float;\nprecision highp int;\n\nout vec4 fragColor;\n\nuniform vec2  uResolution;\nuniform float uTime;\nuniform vec3  uCamPos;\nuniform mat3  uCamBasis;\nuniform float uInvTanFov;\nuniform float uFrame;\nuniform int uPhases;\nuniform int uRoomCount;\nuniform int uTraceIters;\nuniform int uObCount;\nuniform int uLightCount;\n\n#define PI  3.14159265359\n#define TAU 6.28318530718\n#define WATER_Y (-0.055)\n#define SUN_DIR normalize(vec3(-0.22, 0.16, -1.0))\n\nconst vec2 POOL_C = vec2(-2.1, -3.7);\nconst vec2 POOL_H = vec2(4.5, 4.5);\n\n/* ──────────────────────────────────────────────────────────────\n   small utilities: hashes, value noise, fbm\n   ────────────────────────────────────────────────────────────── */\nfloat hash11(float p){ p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }\nfloat hash21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\nfloat hash31(vec3 p3){ p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\nvec2 hash22(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }\nvec3 lin(float r, float g, float b){ return pow(max(vec3(r, g, b), vec3(0.0)), vec3(2.2)); }\n\nfloat vnoise(vec2 p){\n  vec2 i = floor(p), f = fract(p);\n  f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),\n             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);\n}\nfloat fbm2(vec2 p){\n  float s = 0.0, a = 0.5;\n  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);\n  for (int i = 0; i < 3; i++){\n    s += a * vnoise(p);\n    p = rot * p * 2.03 + vec2(13.7, 7.1);\n    a *= 0.5;\n  }\n  return s / 0.875;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   the sky beyond the open courtyard: a low, endless afternoon\n   ────────────────────────────────────────────────────────────── */\nvec3 skyColor(vec3 rd){\n  rd = normalize(rd);\n  float h = rd.y;\n  float hz = dot(normalize(rd.xz + vec2(1e-5)), normalize(SUN_DIR.xz));\n  float sunAz = pow(clamp(hz * 0.5 + 0.5, 0.0, 1.0), 2.0);\n\n  // a broad, stylised late-afternoon sky: honey horizon, mint band, violet dome\n  vec3 horizonWarm = vec3(1.36, 0.51, 0.09);\n  vec3 horizonCool = vec3(0.21, 0.12, 0.25);\n  vec3 horizon = mix(horizonCool, horizonWarm, sunAz);\n  vec3 lowAqua  = vec3(0.052, 0.35, 0.47);\n  vec3 violet   = vec3(0.235, 0.062, 0.445);\n  vec3 zenith   = vec3(0.025, 0.040, 0.16);\n  vec3 col;\n\n  if (h < 0.0) {\n    // below the horizon: a hazy, weightless sea of light\n    col = mix(horizon * 0.55, vec3(0.055, 0.14, 0.19), smoothstep(0.0, -0.13, h));\n  } else {\n    col = mix(horizon, lowAqua, smoothstep(0.0, 0.018, h));\n    col = mix(col, violet, smoothstep(0.040, 0.105, h));\n    col = mix(col, zenith, smoothstep(0.120, 0.52, h));\n    col += vec3(0.30, 0.012, 0.19) * exp(-pow((h - 0.050) * 27.0, 2.0)) * (0.25 + 0.75 * sunAz);\n\n    float sd = max(dot(rd, SUN_DIR), 0.0);\n    col += vec3(1.10, 0.24, 0.028) * pow(sd, 55.0) * 0.14;\n    col += vec3(1.55, 0.45, 0.090) * pow(sd, 420.0) * 0.36;\n    float disc = smoothstep(0.99976, 0.99989, sd);\n    col += vec3(8.8, 3.5, 0.80) * disc;\n\n    if (h > 0.015) {\n      vec2 cp = rd.xz / (h + 0.11);\n      cp.x *= 0.36; cp.y *= 0.90;\n      float cl = fbm2(cp * 1.25 + vec2(2.1, 6.4));\n      cl = smoothstep(0.64, 0.84, cl) * smoothstep(0.015, 0.07, h) * (1.0 - smoothstep(0.28, 0.62, h));\n      float az = clamp(sunAz, 0.0, 1.0);\n      vec3 ccol = mix(vec3(0.18, 0.09, 0.32), vec3(0.82, 0.38, 0.20), az);\n      col = mix(col, col * 0.90 + ccol * 0.15, cl * 0.26);\n    }\n  }\n  return max(col, vec3(0.0));\n}\n\n/* ──────────────────────────────────────────────────────────────\n   architecture: a union of tiled rooms and a handful of solid blocks\n   (exact slab intersections - no screen-space shortcuts)\n   ────────────────────────────────────────────────────────────── */\nconst int ROOM_COUNT = 10;\nconst vec3 RMIN[ROOM_COUNT] = vec3[ROOM_COUNT](\n  vec3(-8.8,  0.00, -12.0),   // 0  main pool hall\n  vec3(-6.6, -1.58,  -8.2),   // 1  pool basin\n  vec3(-2.4,  0.00, -43.5),   // 2  long far corridor\n  vec3(-8.8,  0.00, -15.0),   // 3  prism light alcove\n  vec3( 8.6,  0.00,  -9.0),   // 4  side gallery A\n  vec3(11.8,  0.00,  -9.0),   // 5  side gallery back\n  vec3( 8.6,  0.00,  -2.7),   // 6  side gallery B\n  vec3(-22.0, 0.00,  -6.8),   // 7  left corridor\n  vec3(-25.0, 0.00,  -8.4),   // 8  left end room\n  vec3( 0.6,  0.00, -32.0)    // 9  right cross corridor\n);\nconst vec3 RMAX[ROOM_COUNT] = vec3[ROOM_COUNT](\n  vec3( 8.8,  5.60,   6.4),\n  vec3( 2.4,  0.35,   0.8),\n  vec3( 0.8,  4.65, -11.8),\n  vec3(-3.6,  5.60, -11.8),\n  vec3(12.2,  5.00,  -5.8),\n  vec3(17.5,  5.00,  -0.5),\n  vec3(12.2,  5.00,   0.5),\n  vec3(-8.6,  4.65,  -3.2),\n  vec3(-21.8, 4.65,  -1.4),\n  vec3(11.5,  4.65, -28.8)\n);\n\nconst int OB_COUNT = 6;\nconst vec3 OMIN[OB_COUNT] = vec3[OB_COUNT](\n  vec3( 1.30, -1.65, -7.36),  // column rising out of the water\n  vec3( 3.79,  0.00, -8.79),  // hall columns\n  vec3( 3.79,  0.00, -4.39),\n  vec3(-6.60, -1.65, -8.20),  // wide submerged steps\n  vec3(-5.78, -1.65, -8.20),\n  vec3(-8.80,  4.65, -12.45)  // lintel framing the prism doorway\n);\nconst vec3 OMAX[OB_COUNT] = vec3[OB_COUNT](\n  vec3( 2.20,  5.75, -6.46),\n  vec3( 4.51,  5.60, -8.07),\n  vec3( 4.51,  5.60, -3.67),\n  vec3(-5.78, -0.82,  0.80),\n  vec3(-5.02, -1.19,  0.80),\n  vec3(-3.60,  5.75, -11.55)\n);\n\nstruct Hit {\n  float t;\n  vec3  p;\n  vec3  n;\n  int   kind;       // 0 none, 1 solid, 2 water, 3 open sky\n  bool  obstacle;\n  bool  sky;\n  int   obj;\n};\n\nbool insideRoom(vec3 p, int i){\n  return all(greaterThanEqual(p, RMIN[i])) && all(lessThanEqual(p, RMAX[i]));\n}\n\nbool openExit(int boxId, int axis, float sg){\n  // every room is now fully enclosed; the broken-open sky has been replaced by a prism light box\n  return false;\n}\n\nbool hitObstacles(vec3 ro, vec3 rd, float tMax, inout float bestT, out vec3 n, out int obId){\n  bool hit = false;\n  vec3 inv = 1.0 / (rd + vec3(1e-9));\n  for (int i = 0; i < uObCount; i++){\n    vec3 ta = (OMIN[i] - ro) * inv;\n    vec3 tb = (OMAX[i] - ro) * inv;\n    vec3 tlo = min(ta, tb), thi = max(ta, tb);\n    float tn = max(max(tlo.x, tlo.y), tlo.z);\n    float tf = min(min(thi.x, thi.y), thi.z);\n    if (tf >= max(tn, 0.0) && tn > 0.001 && tn < tMax && tn < bestT){\n      int ax = (tn == tlo.x) ? 0 : ((tn == tlo.y) ? 1 : 2);\n      vec3 nn = vec3(0.0);\n      nn[ax] = -sign(rd[ax]);\n      bestT = tn; n = nn; obId = i; hit = true;\n    }\n  }\n  return hit;\n}\n\nbool traceWorld(vec3 ro, vec3 rd, float tMax, bool withObs, out Hit h){\n  h = Hit(1e9, vec3(0.0), vec3(0.0, 1.0, 0.0), 0, false, false, -1);\n  float tcur = 0.0;\n  bool found = false;\n  float hitT = tMax + 1.0;\n  int hitBox = -1, hitAxis = 0;\n  float hitSign = 0.0;\n\n  for (int iter = 0; iter < uTraceIters; iter++){\n    vec3 p = ro + rd * (tcur + 0.0008);\n    float bestExit = 1e9;\n    int bestBox = -1, bestAxis = 0;\n    float bestSign = 0.0;\n    for (int i = 0; i < uRoomCount; i++){\n      if (insideRoom(p, i)){\n        float te = 1e9; int ax = 0; float sg = 0.0;\n        for (int a = 0; a < 3; a++){\n          float r = rd[a];\n          if (abs(r) < 1e-7) continue;\n          float lim = r > 0.0 ? RMAX[i][a] : RMIN[i][a];\n          float tt = (lim - p[a]) / r;\n          if (tt < te){ te = tt; ax = a; sg = r > 0.0 ? 1.0 : -1.0; }\n        }\n        if (te < bestExit){ bestExit = te; bestBox = i; bestAxis = ax; bestSign = sg; }\n      }\n    }\n    if (bestBox < 0){ if (iter == 0) return false; break; }\n    float exitT = tcur + 0.0008 + bestExit;\n    vec3 pe = ro + rd * (exitT + 0.0015);\n    bool more = false;\n    for (int i = 0; i < uRoomCount; i++){ if (insideRoom(pe, i)){ more = true; break; } }\n    if (more){ tcur = exitT + 0.0015; continue; }\n    found = true; hitT = exitT; hitBox = bestBox; hitAxis = bestAxis; hitSign = bestSign;\n    break;\n  }\n  if (!found || hitT > tMax) return false;\n\n  vec3 n = vec3(0.0);\n  n[hitAxis] = -hitSign;          // surface normal points back into the room\n  h.t = hitT; h.p = ro + rd * hitT; h.n = n; h.obstacle = false;\n  h.sky = openExit(hitBox, hitAxis, hitSign);\n  h.kind = h.sky ? 3 : 1; h.obj = hitBox;\n\n  if (withObs){\n    vec3 on = vec3(0.0); int oi = -1;\n    float ot = h.t;\n    if (hitObstacles(ro, rd, tMax, ot, on, oi)){\n      h.t = ot; h.p = ro + rd * ot; h.n = on; h.obstacle = true; h.sky = false; h.kind = 1; h.obj = 20 + oi;\n    }\n  }\n  return true;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   pool geometry, waves\n   ────────────────────────────────────────────────────────────── */\nfloat poolSDF(vec2 q){\n  vec2 d = abs(q - POOL_C) - POOL_H;\n  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nfloat waveHeight(vec2 p, float t){\n  float h = 0.0;\n  vec2 q = p + vec2(1.7, 4.2);\n  h += 0.020 * sin(dot(q, vec2(0.72, 0.38)) * 1.45 + t * 0.82);\n  h += 0.014 * sin(dot(q, vec2(-0.34, 0.86)) * 2.10 - t * 1.02 + sin(q.x * 0.35 + 0.5) * 0.8);\n  h += 0.007 * sin(dot(q, vec2(0.88, -0.42)) * 3.40 + t * 1.38 + q.y * 0.21);\n\n  vec2 w = q * 1.25 + vec2(t * 0.085, -t * 0.060);\n  w += 0.65 * vec2(sin(w.y * 1.35 + t * 0.33), cos(w.x * 1.25 - t * 0.29));\n  h += (vnoise(w * 1.55) - 0.5) * 0.033;\n\n  vec2 w2 = q * 2.80 + vec2(-t * 0.110, t * 0.085);\n  w2 += 0.45 * vec2(sin(w2.y * 1.7), cos(w2.x * 1.5));\n  h += (vnoise(w2 * 1.25) - 0.5) * 0.012;\n\n  // a soft ring of ripples radiating from the column standing in the pool\n  float dd = length(p - vec2(1.75, -6.91));\n  h += 0.010 * sin(dd * 15.0 - t * 2.4) * exp(-dd * 1.15) * smoothstep(0.3, 0.7, dd);\n  return h;\n}\n\nvec3 waterNormal(vec2 p, float t){\n  float e = 0.028;\n  float h0 = waveHeight(p, t);\n  float hx = waveHeight(p + vec2(e, 0.0), t);\n  float hz = waveHeight(p + vec2(0.0, e), t);\n  return normalize(vec3(-(hx - h0) / e * 1.08, 1.0, -(hz - h0) / e * 1.08));\n}\n\nvec3 puddleNormal(vec2 p){\n  vec3 n = waterNormal(p * 0.72 + vec2(3.1, 7.4), uTime * 0.42);\n  return normalize(vec3(n.x * 0.10, 1.0, n.z * 0.10));\n}\n\nbool traceScene(vec3 ro, vec3 rd, float tMax, bool withWater, out Hit h){\n  bool solid = traceWorld(ro, rd, tMax, true, h);\n  if (withWater && ro.y > WATER_Y + 0.004 && rd.y < -0.0001){\n    float tw = (WATER_Y - ro.y) / rd.y;\n    if (tw > 0.001 && tw < tMax){\n      vec3 pw = ro + rd * tw;\n      if (poolSDF(pw.xz) < 0.0 && (!solid || tw < h.t - 0.002)){\n        h.t = tw; h.p = pw; h.n = waterNormal(pw.xz, uTime);\n        h.obstacle = false; h.sky = false; h.kind = 2; h.obj = 99;\n        return true;\n      }\n    }\n  }\n  return solid;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   caustics - a folded network of focused light for submerged tiles\n   ────────────────────────────────────────────────────────────── */\nfloat causticPattern(vec2 uv, float time){\n  vec2 p = mod(uv * TAU * 0.55 + vec2(0.6, 1.9), TAU) - 250.0;\n  vec2 i = p;\n  float c = 1.0;\n  float inten = 0.0045;\n  float t = time * 0.44;\n  for (int n = 0; n < 4; n++){\n    float tt = t * (1.0 - 3.5 / float(n + 1));\n    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));\n    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));\n  }\n  c /= 4.0;\n  c = 1.17 - pow(c, 1.4);\n  float ca = pow(abs(c), 8.0);\n  return clamp(ca, 0.0, 3.0);\n}\n\n/* ──────────────────────────────────────────────────────────────\n   glazed ceramic tiles: a true, straight-set grid.  Each tile is one\n   rounded square in its own cell — never shifted, never rotated.  A\n   continuous narrow roll-over around all four edges and corners bends\n   the normal outward; the flat face and its curved rim are the same\n   surface, sampled by the same ray-traced reflection / refraction.\n   ────────────────────────────────────────────────────────────── */\nstruct Surface {\n  vec3  albedo;\n  vec3  emission;\n  vec3  N;\n  float rough;\n  float f0;\n  float ao;\n  float wet;\n};\n\nfloat sdRoundRect(vec2 p, vec2 hs, float r){\n  vec2 d = abs(p) - hs + vec2(r);\n  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;\n}\n\nvoid tileLayer(inout Surface s, vec3 gn, vec3 T1, vec3 T2, vec2 uv, float tileSize, int pal, vec2 seed){\n  float groutW  = tileSize * 0.036;\n  float edgeW   = tileSize * 0.044;\n  float cornerR = tileSize * 0.044;\n\n  vec2 g = uv / tileSize;\n  vec2 cell = floor(g);\n  vec2 f = fract(g);\n  vec2 q = (f - 0.5) * tileSize;\n  vec2 hs = vec2(tileSize * 0.5 - groutW * 0.5);\n  float sd = sdRoundRect(q, hs, cornerR);\n\n  float r1 = hash21(cell * 1.73 + seed * 2.3 + float(pal) * 7.7);\n  float r2 = hash21(cell * 2.39 + seed * 3.7 + float(pal) * 5.1 + 9.0);\n\n  /* exposed grout line: recessed, matte, slightly grainy. no tiles are ever cropped or shifted. */\n  if (sd > 0.0){\n    if (pal == 2) s.albedo = lin(0.050, 0.105, 0.140);\n    else if (pal == 3) s.albedo = lin(0.45, 0.445, 0.415);\n    else s.albedo = lin(0.44, 0.43, 0.395);\n    float gnz = vnoise(uv * 46.0 + cell * 2.7);\n    s.albedo *= 0.86 + 0.26 * gnz;\n    s.N = gn;\n    s.rough = 0.84;\n    s.f0 = 0.012;\n    s.ao *= 0.88;\n    s.wet = 0.0;\n    return;\n  }\n\n  /* one continuous surface: flat front face rolls smoothly into all four curved edges */\n  float eps = 0.0024;\n  vec2 gq = vec2(sdRoundRect(q + vec2(eps, 0.0), hs, cornerR) - sd,\n                 sdRoundRect(q + vec2(0.0, eps), hs, cornerR) - sd);\n  gq = normalize(gq + vec2(1e-8));\n  float e = clamp(-sd / edgeW, 0.0, 1.0);\n  float qv = 1.0 - e;\n  /* narrow, true quarter-round: the slope runs all the way to a near-vertical tangent\n     at the very last pixels, instead of flattening into a chamfer-like mirror strip. */\n  float slope = 0.325 * min(3.4, qv * inversesqrt(max(1.0 - qv * qv, 0.0009)));\n  s.N = normalize(gn + (T1 * gq.x + T2 * gq.y) * slope);\n\n  vec3 alb = vec3(0.6);\n  float tr = 0.055;\n\n  if (pal == 0 || pal == 4){             // walls, columns, lintel: one unified ivory\n    alb = lin(0.835, 0.815, 0.735);\n    tr = 0.058;\n  } else if (pal == 1){                  // pool deck: one warm stone tone\n    alb = lin(0.765, 0.728, 0.652);\n    tr = 0.064;\n  } else if (pal == 2){                  // pool: little blue / teal mosaic\n    if (r1 < 0.12) alb = lin(0.075, 0.165, 0.255);\n    else if (r1 < 0.30) alb = lin(0.13, 0.27, 0.365);\n    else if (r1 < 0.50) alb = lin(0.215, 0.40, 0.48);\n    else if (r1 < 0.68) alb = lin(0.34, 0.54, 0.59);\n    else if (r1 < 0.84) alb = lin(0.55, 0.70, 0.70);\n    else if (r1 < 0.935) alb = lin(0.765, 0.81, 0.75);\n    else alb = lin(0.065, 0.12, 0.185);\n    alb *= 0.88 + 0.18 * r2;\n    tr = 0.060 + 0.026 * r2;\n  } else {                               // ceiling: one quiet off-white\n    alb = lin(0.835, 0.825, 0.78);\n    tr = 0.110;\n  }\n\n  float mott = vnoise(uv * 5.3 + cell * 2.1);\n  float speck = vnoise(uv * 27.0 + cell * 7.3);\n  alb *= (0.965 + 0.050 * mott) * (0.985 + 0.028 * speck);\n  /* the pool mosaic keeps its multi-tone palette; all plain tiles share one colour */\n  alb *= pal == 2 ? (0.94 + 0.09 * r1) : (0.992 + 0.016 * r1);\n\n  s.albedo = alb;\n  s.rough = tr + 0.018 * (1.0 - e);\n  s.f0 = pal == 2 ? 0.060 : 0.084;\n  s.ao *= mix(0.88, 1.0, smoothstep(0.0, 0.50, e));\n  s.wet = 0.0;\n}\n\nfloat box2DDist(vec2 q, vec2 mn, vec2 mx){\n  vec2 d = max(max(mn - q, q - mx), 0.0);\n  return length(d);\n}\n\nfloat pillarFootprintDist(vec2 q){\n  float d = box2DDist(q, vec2(1.30, -7.36), vec2(2.20, -6.46));\n  d = min(d, box2DDist(q, vec2(3.79, -8.79), vec2(4.51, -8.07)));\n  d = min(d, box2DDist(q, vec2(3.79, -4.39), vec2(4.51, -3.67)));\n  return d;\n}\n\n/* cheap analytic contact shadows that quietly ground the architecture */\nvoid applyContactAO(inout Surface s, vec3 p, vec3 gn, bool obstacle){\n  float ao = 1.0;\n  if (obstacle){\n    float dBase = p.y > -0.05 ? p.y : 12.0;\n    ao *= mix(0.66, 1.0, smoothstep(0.0, 0.62, dBase));\n  } else if (gn.y > 0.5 && abs(p.y) < 0.08){\n    float dCol = pillarFootprintDist(p.xz);\n    ao *= mix(0.62, 1.0, smoothstep(0.0, 0.55, dCol));\n    if (p.x > -8.8 && p.x < 8.8 && p.z > -12.0 && p.z < 6.4){\n      float dw = min(min(p.x + 8.8, 8.8 - p.x), min(p.z + 12.0, 6.4 - p.z));\n      ao *= mix(0.74, 1.0, smoothstep(0.0, 0.48, dw));\n    }\n  } else if (abs(gn.y) < 0.5){\n    if (p.y > -0.2) ao *= mix(0.70, 1.0, smoothstep(0.0, 0.55, p.y));\n    float ceilH = 4.65;\n    if (p.z > -12.0 && abs(p.x) < 8.8) ceilH = 5.6;\n    else if (p.z < -11.9 && p.x < -3.55) ceilH = 5.6;\n    else if (p.x > 8.55) ceilH = 5.0;\n    else if (p.x < -8.55) ceilH = 4.65;\n    float dTop = ceilH - p.y;\n    ao *= mix(0.78, 1.0, smoothstep(0.0, 0.55, dTop));\n  }\n  s.ao *= ao;\n}\n\nfloat stripFixture(float across, float along, float period, float len, float halfW, float phase){\n  float f = mod(along + phase * period, period);\n  if (abs(across) < halfW + 0.075 && f < len + 0.14){\n    if (abs(across) < halfW && f > 0.07 && f < len + 0.07){\n      float bar = abs(mod(f - 0.07, len * 0.25) - len * 0.125);\n      if (bar > len * 0.095) return 0.5;\n      return 1.0;\n    }\n    return 0.5;\n  }\n  return 0.0;\n}\n\nfloat hallPanelMask(vec2 q, out float localX){\n  localX = 0.0;\n  float row = floor((q.y + 12.0 - 1.8) / 3.6 + 0.5);\n  float dz = q.y - (-10.2 + row * 3.6);\n  float col = floor((q.x + 5.0) / 5.0 + 0.5);\n  float dx = q.x - (-5.0 + col * 5.0);\n  if (row < 0.0 || row > 4.0 || col < 0.0 || col > 2.0) return 0.0;\n  vec2 ad = vec2(abs(dx), abs(dz));\n  if (ad.x < 1.22 && ad.y < 0.30){\n    localX = dx;\n    if (ad.x < 1.13 && ad.y < 0.205){\n      float tube = abs(mod(dx + 1.13, 0.75333) - 0.37667);\n      if (tube > 0.352) return 0.5;\n      return 1.0;\n    }\n    return 0.5;\n  }\n  return 0.0;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   material selection.  Overlays are checked first and return early; the\n   tiled surface then calls tileLayer from exactly one place, so ANGLE/D3D11\n   compiles one copy of the tile shader instead of six.\n   ────────────────────────────────────────────────────────────── */\nSurface materialAt(Hit h, vec3 gn, vec3 rd){\n  Surface s;\n  s.albedo = vec3(0.42); s.emission = vec3(0.0); s.N = gn;\n  s.rough = 0.10; s.f0 = 0.054; s.ao = 1.0; s.wet = 0.0;\n  vec3 p = h.p;\n\n  vec3 T1, T2; vec2 uv;\n  if (abs(gn.y) > 0.5){ T1 = vec3(1.0, 0.0, 0.0); T2 = vec3(0.0, 0.0, 1.0); uv = p.xz; }\n  else if (abs(gn.x) > 0.5){ T1 = vec3(0.0, 0.0, 1.0); T2 = vec3(0.0, 1.0, 0.0); uv = vec2(p.z, p.y); }\n  else { T1 = vec3(1.0, 0.0, 0.0); T2 = vec3(0.0, 1.0, 0.0); uv = vec2(p.x, p.y); }\n\n  float dp = poolSDF(p.xz);\n  bool inPool = dp < 0.0;\n  bool isCeil = gn.y < -0.5;\n  bool isFloor = gn.y > 0.5;\n  float edgeDist = min(min(p.x - (POOL_C.x - POOL_H.x), (POOL_C.x + POOL_H.x) - p.x),\n                       min(p.z - (POOL_C.y - POOL_H.y), (POOL_C.y + POOL_H.y) - p.z));\n  const float WT = 0.46;\n  const float PT = 0.285;\n\n  /* ── ceilings: glowing fluorescent panels, otherwise ceiling tiles ── */\n  if (isCeil){\n    float m = 0.0, lx = 0.0;\n    bool hallCeil = (abs(p.y - 5.6) < 0.14 && p.x > -8.75 && p.x < 8.75 && p.z > -11.95 && p.z < 6.35);\n    if (hallCeil){\n      m = hallPanelMask(p.xz, lx);\n    } else if (p.z < -11.7 && p.x > -2.45 && p.x < 0.85 && p.y < 4.8){\n      m = stripFixture(p.x + 0.8, p.z, 3.2, 1.90, 0.22, 14.0 / 3.2);\n    } else if (p.x > 0.60 && p.x < 11.55 && p.z > -32.1 && p.z < -28.7 && p.y < 4.8){\n      m = stripFixture(p.z + 30.4, p.x, 2.8, 1.40, 0.20, 0.3);\n    } else if (p.x > 8.5 && p.x < 12.3 && p.z > -9.2 && p.z < 0.7 && p.y > 4.8){\n      m = stripFixture(p.x - 10.4, p.z, 3.0, 1.50, 0.22, 0.2);\n    } else if (p.x >= 12.3 && p.x < 17.6 && p.z > -9.2 && p.z < -0.4 && p.y > 4.8){\n      m = stripFixture(p.x - 14.65, p.z, 3.2, 1.60, 0.24, 0.1);\n    } else if (p.x < -8.55 && p.x > -22.1 && p.z > -6.9 && p.z < -3.1 && p.y < 4.8){\n      m = stripFixture(p.z + 5.0, p.x, 3.0, 1.50, 0.22, 0.4);\n    } else if (p.x < -21.7 && p.y < 4.8 && p.z > -8.5 && p.z < -1.3){\n      m = stripFixture(p.z + 4.9, p.x, 3.4, 1.60, 0.24, 0.2);\n    }\n    if (m > 0.25){\n      if (m > 0.75){\n        s.albedo = vec3(0.11, 0.105, 0.09);\n        s.rough = 0.10; s.f0 = 0.05;\n        float fade = hallCeil ? (0.90 + 0.10 * smoothstep(0.0, 0.22, 1.13 - abs(lx))) : 1.0;\n        s.emission = vec3(1.0, 0.935, 0.82) * (hallCeil ? 4.35 : 4.15) * fade;\n      } else {\n        s.albedo = lin(0.18, 0.175, 0.16);\n        s.rough = 0.30; s.f0 = 0.22;\n        s.emission = vec3(0.0);\n      }\n      return s;\n    }\n    /* plain ceiling tile: fall through to the single shared tileLayer call below */\n  }\n\n  /* ── the prism door: five soft columns of coloured glass ── */\n  if (!h.obstacle && gn.z > 0.8 && abs(p.z + 15.0) < 0.06 && p.x > -8.85 && p.x < -3.55){\n    vec2 q = vec2(p.x + 6.2, p.y - 2.33);\n    float sd = sdRoundRect(q, vec2(2.46, 2.17), 0.08);\n    if (sd < 0.055){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.055){\n        float u = clamp((p.x + 8.63) / 4.86, 0.0, 0.9999);\n        float cu = u * 5.0;\n        int bi = int(cu);\n        float uf = fract(cu);\n        vec3 cc = vec3(0.0), cn = vec3(0.0);\n        if (bi == 0){ cc = vec3(0.98, 0.72, 0.055); cn = vec3(0.24, 0.82, 0.38); }\n        else if (bi == 1){ cc = vec3(0.24, 0.82, 0.38); cn = vec3(0.045, 0.52, 0.92); }\n        else if (bi == 2){ cc = vec3(0.045, 0.52, 0.92); cn = vec3(0.44, 0.24, 0.95); }\n        else if (bi == 3){ cc = vec3(0.44, 0.24, 0.95); cn = vec3(0.98, 0.12, 0.54); }\n        else { cc = vec3(0.98, 0.12, 0.54); cn = vec3(0.98, 0.12, 0.54); }\n        vec3 c = mix(cc, cn, 0.16 * uf + 0.84 * smoothstep(0.93, 1.0, uf));\n        float seam = smoothstep(0.90, 1.0, abs(fract(cu) - 0.5) * 2.0);\n        c *= 1.0 - 0.15 * seam;\n        c *= 0.90 + 0.10 * cos((p.y - 2.3) * 1.15);\n        float sill = 1.0 - smoothstep(0.18, 0.35, p.y);\n        c = mix(c, vec3(0.93, 0.88, 0.79) * (0.88 + 0.12 * cc), sill * 0.40);\n        c += vec3(0.11, 0.095, 0.075) * sill;\n        c *= 0.84 + 0.23 * vnoise(vec2(p.x * 1.1 + uTime * 0.04, p.y * 0.55 + 3.3));\n        c += vec3(0.13, 0.105, 0.07) * exp(-p.y * 2.0);\n        c *= 1.0 + 0.020 * sin(uTime * 0.45 + p.y * 1.2 + u * 8.0);\n        s.albedo = vec3(0.03); s.rough = 0.16; s.f0 = 0.04;\n        s.emission = c * 1.34;\n      } else {\n        s.albedo = lin(0.78, 0.775, 0.72);\n        s.rough = 0.07; s.f0 = 0.055; s.ao = 1.0;\n        s.emission = vec3(0.055, 0.053, 0.046);\n      }\n      return s;\n    }\n  }\n\n  /* ── quiet frosted exits at the ends of the extra corridors ── */\n  if (!h.obstacle && gn.z > 0.8 && abs(p.z + 43.5) < 0.05 && p.x > -2.3 && p.x < 0.7 && p.y < 4.5){\n    vec2 q = vec2(p.x + 0.8, p.y - 2.02);\n    float sd = sdRoundRect(q, vec2(1.15, 1.88), 0.34);\n    if (sd < 0.045){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.075){\n        vec3 glow = mix(vec3(1.10, 1.00, 0.85), vec3(1.03, 1.00, 0.93), smoothstep(0.15, 0.95, clamp(p.y / 3.9, 0.0, 1.0))) * 1.60;\n        glow *= 0.92 + 0.08 * smoothstep(0.0, 0.45, abs(q.x));\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05;\n        s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x < -0.8 && abs(p.x - 11.5) < 0.05 && abs(p.z + 30.4) < 1.4 && p.y < 4.5){\n    vec2 q = vec2(p.z + 30.4, p.y - 1.95);\n    float sd = sdRoundRect(q, vec2(0.56, 1.78), 0.46);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.07, 0.96, 0.82), vec3(0.95, 0.985, 0.97), smoothstep(0.10, 0.95, clamp(p.y / 3.7, 0.0, 1.0))) * 1.48;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x < -0.8 && abs(p.x - 17.5) < 0.05 && abs(p.z + 4.75) < 1.8 && p.y < 4.6){\n    vec2 q = vec2(p.z + 4.75, p.y - 2.05);\n    float sd = sdRoundRect(q, vec2(1.38, 1.85), 0.50);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.08, 0.95, 0.80), vec3(0.95, 0.975, 0.95), smoothstep(0.05, 0.95, clamp(p.y / 3.9, 0.0, 1.0))) * 1.36;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x > 0.8 && abs(p.x + 25.0) < 0.05 && abs(p.z + 4.9) < 2.2 && p.y < 4.5){\n    vec2 q = vec2(p.z + 4.9, p.y - 2.0);\n    float sd = sdRoundRect(q, vec2(0.95, 1.75), 0.44);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.07, 0.94, 0.80), vec3(1.0, 0.96, 0.86), smoothstep(0.05, 0.95, clamp(p.y / 3.7, 0.0, 1.0))) * 1.42;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n\n  /* ── one shared tiled-surface call for every remaining pixel ── */\n  int pal; float tsz; vec2 seed; int aoMode;\n  if (h.obstacle){\n    if (inPool && p.y < 0.20){ pal = 2; tsz = PT; seed = vec2(1.3, 5.1); aoMode = 0; }\n    else { pal = 4; tsz = WT; seed = vec2(2.1, 0.9); aoMode = 1; }\n  } else if (isFloor && p.y < -0.10 && inPool){\n    pal = 2; tsz = PT; seed = vec2(1.3, 5.1); aoMode = 2;\n  } else if (isFloor){\n    pal = 1; tsz = WT; seed = vec2(3.7, 2.2); aoMode = 3;\n  } else if (isCeil){\n    pal = 3; tsz = WT; seed = vec2(5.3, 1.7); aoMode = 0;\n  } else {\n    pal = 0; tsz = WT; seed = vec2(7.1, 4.3); aoMode = 4;\n  }\n\n  tileLayer(s, gn, T1, T2, uv, tsz, pal, seed);\n\n  if (aoMode == 2){\n    s.ao *= mix(0.80, 1.0, smoothstep(0.0, 0.34, edgeDist));\n  } else if (aoMode != 0){\n    applyContactAO(s, p, gn, aoMode == 1);\n  }\n  return s;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   lighting\n   ────────────────────────────────────────────────────────────── */\nconst vec3 LPOS[9] = vec3[9](\n  vec3(-4.8, 5.05, -7.8), vec3(-1.8, 5.05, -4.8), vec3(3.2, 5.05, -5.0),\n  vec3(-3.8, 5.05,  1.5), vec3(3.8, 5.05,  2.0),\n  vec3(-0.8, 4.10, -18.0), vec3(-0.8, 4.10, -27.0), vec3(-0.8, 4.10, -36.5),\n  vec3( 6.2, 4.10, -30.4)\n);\nconst vec3 LCOL[9] = vec3[9](\n  vec3(1.0, 0.935, 0.82) * 1.35, vec3(1.0, 0.935, 0.82) * 1.42, vec3(1.0, 0.935, 0.82) * 1.38,\n  vec3(1.0, 0.935, 0.82) * 1.28, vec3(1.0, 0.935, 0.82) * 1.32,\n  vec3(1.0, 0.92, 0.80) * 1.32, vec3(1.0, 0.92, 0.80) * 1.30, vec3(1.0, 0.92, 0.80) * 1.30,\n  vec3(0.86, 0.93, 0.92) * 1.12\n);\n\nbool isUnderwaterPoint(vec3 p){\n  return poolSDF(p.xz) < 0.0 && p.y < WATER_Y - 0.004;\n}\n\n/* soft pastel spill thrown from the prism door across the floor and into the pool.\n   It is a compact analytic light field, fanned to the right exactly the way the doorway\n   paints long coloured rectangles in the reference walkthrough. */\nvec3 prismSpill(vec2 q, float t){\n  float dz = q.y + 12.0;\n  float cx = -6.15 + 0.285 * dz;\n  float hw = max(0.9, 2.00 + 0.115 * dz);\n  float w1 = vnoise(q * 0.85 + vec2(4.3, 1.7)) - 0.5;\n  float w2 = vnoise(q * 3.10 + vec2(1.1, 6.4)) - 0.5;\n  float u = (q.x - cx) / hw + w1 * 0.10 + w2 * 0.035;\n  float m = smoothstep(0.0, 0.075, 1.0 - abs(u));\n  float al = smoothstep(-11.95, -10.55, q.y) * (1.0 - smoothstep(4.2, 6.15, q.y));\n  if (m <= 0.0 || al <= 0.0) return vec3(0.0);\n  float c = clamp(u * 0.5 + 0.5, 0.0, 1.0);\n  vec3 col = mix(vec3(1.0, 0.82, 0.15), vec3(0.62, 0.96, 0.38), smoothstep(0.05, 0.26, c));\n  col = mix(col, vec3(0.14, 0.86, 0.78), smoothstep(0.24, 0.46, c));\n  col = mix(col, vec3(0.30, 0.55, 1.00), smoothstep(0.44, 0.64, c));\n  col = mix(col, vec3(0.66, 0.42, 1.00), smoothstep(0.62, 0.80, c));\n  col = mix(col, vec3(1.00, 0.34, 0.68), smoothstep(0.80, 0.98, c));\n  float pul = 0.94 + 0.06 * sin(t * 0.33 + q.y * 0.27 + u * 2.1);\n  return col * m * al * pul;\n}\n\nvec3 evalDirect(vec3 ro, vec3 rd, Hit h, Surface s, bool under){\n  if (max(max(s.emission.r, s.emission.g), s.emission.b) > 2.0) return s.emission;\n\n  vec3 V = -rd;\n  vec3 col = s.emission;\n  vec3 alb = s.albedo;\n\n  float ca = 1.0;\n  if (under){\n    vec2 cuv = abs(h.n.y) > 0.5 ? h.p.xz : (abs(h.n.x) > 0.5 ? vec2(h.p.z, h.p.y * 0.85) : vec2(h.p.x, h.p.y * 0.85));\n    ca = causticPattern(cuv, uTime);\n  }\n\n  if (under){\n    float caL = ca * 2.2;\n    float c2 = smoothstep(0.08, 0.95, caL);\n    float c3 = min(caL * caL, 1.0);\n    float lit = 0.36 + 0.52 * c2 + 0.22 * c3;\n    col += alb * mix(vec3(0.065, 0.125, 0.145), vec3(0.22, 0.35, 0.38), 0.5 + 0.5 * s.N.y) * s.ao;\n    col += alb * vec3(0.80, 0.94, 0.97) * lit * (0.72 + 0.28 * s.N.y) * s.ao * 0.72;\n    col += alb * prismSpill(h.p.xz, uTime) * (0.58 + 0.32 * c2) * (0.65 + 0.35 * s.N.y) * s.ao * 0.82;\n    return col;\n  }\n\n  vec3 ambUp = vec3(0.32, 0.315, 0.285);\n  vec3 ambDown = vec3(0.045, 0.053, 0.064);\n  col += alb * mix(ambDown, ambUp, 0.5 + 0.5 * s.N.y) * s.ao * 0.31;\n  if (s.N.y < -0.15) col += alb * vec3(0.062, 0.060, 0.05) * s.ao;\n\n  vec3 spec = vec3(0.0);\n  for (int i = 0; i < uLightCount; i++){\n    vec3 dl = LPOS[i] - h.p;\n    float d2 = dot(dl, dl);\n    float att = 1.0 / (1.0 + 0.060 * d2);\n    att *= 1.0 - smoothstep(144.0, 324.0, d2);\n    vec3 L = dl * inversesqrt(d2 + 1e-4);\n    float ndl = max(dot(s.N, L), 0.0);\n    col += alb * LCOL[i] * ndl * att * s.ao * 0.56;\n    vec3 H = normalize(L + V + vec3(1e-5, 0.0, 0.0));\n    float sp = pow(max(dot(s.N, H), 0.0), mix(150.0, 30.0, s.rough));\n    spec += LCOL[i] * sp * ndl * att * s.f0 * 2.2;\n  }\n  col += spec * (0.35 + 0.65 * s.ao);\n\n  if (s.N.y > 0.40 && abs(h.p.y) < 0.085 && h.p.z > -12.3 && h.p.x > -10.5){\n    col += alb * prismSpill(h.p.xz, uTime) * 0.96 * s.ao;\n  }\n  return col;\n}\n\n/* returns the reflected direction and its Fresnel weight for glazed solids */\nbool solidReflection(Surface s, vec3 gn, vec3 rd, out vec3 R, out float F){\n  float NoV = clamp(dot(s.N, -rd), 0.0, 1.0);\n  float graze = pow(1.0 - NoV, 5.0);\n  F = s.f0 + (1.0 - s.f0) * graze * (1.0 + 0.04 * clamp(s.wet, 0.0, 1.0));\n  F *= 1.0 - 0.90 * smoothstep(0.22, 0.72, s.rough);\n  R = vec3(0.0, 1.0, 0.0);\n  if (F < 0.003) return false;\n  /* deterministic, razor-clear mirror direction: no per-pixel / per-frame random\n     normal jitter. That jitter scattered reflections of the ceiling tubes into\n     stippled, blurry specks; a glazed tile should reflect the tubes cleanly. */\n  R = reflect(rd, s.N);\n  /* On the outer roll-over a bent reflection can briefly point below the macro plane.\n     Never collapse it back to the plain flat-face mirror: fold only its normal component\n     back into the room, keeping the bent sideways component from the curved rim. */\n  float rg = dot(R, gn);\n  if (rg < 0.015) R -= gn * (2.0 * (rg - 0.015));\n  R = normalize(R);\n  return true;\n}\n\nfloat waterFresnel(float cosI){\n  return 0.028 + 0.972 * pow(1.0 - clamp(cosI, 0.0, 1.0), 4.6);\n}\n\n/* cheap ambient reflection used only for a water surface seen inside a tile reflection;\n   the wavy pool bottom under it is still traced for real by the queued refraction ray. */\nvec3 waterSheen(vec3 R){\n  float up = clamp(R.y, 0.0, 1.0);\n  vec3 c = mix(vec3(0.16, 0.27, 0.30), vec3(0.50, 0.52, 0.49), smoothstep(0.05, 0.85, up));\n  vec3 L = normalize(vec3(-0.35, 0.78, -0.50));\n  float sp = pow(max(dot(R, L), 0.0), 70.0);\n  c += vec3(1.0, 0.93, 0.82) * sp * 1.3;\n  return c;\n}\n\n/* ──────────────────────────────────────────────────────────────────────────\n   One small ray scheduler for the whole frame.\n   Phase 0 : primary ray (direct light; queues reflection, and for water also refraction).\n   Phase 1 : primary reflection. If that ray lands on the pool, queue its refraction.\n   Phase 2 : refraction through the water surface.\n   There is only ONE traceScene / materialAt / evalDirect call site in the shader,\n   so ANGLE/D3D11 does not have to inline four copies (which froze/link-failed desktop).\n   ────────────────────────────────────────────────────────────────────────── */\nvoid main(){\n  vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / (0.5 * uResolution.y);\n  vec3 rd = normalize(uCamBasis * vec3(uv.x, uv.y, uInvTanFov));\n  vec3 ro = uCamPos;\n\n  vec3 acc = vec3(0.0);\n  vec3 q1o = vec3(0.0), q1d = vec3(0.0), q2o = vec3(0.0), q2d = vec3(0.0);\n  float q1w = 0.0, q2w = 0.0;\n  int q1m = 0, q2m = 0;\n  bool q1h = false, q2h = false;\n\n  vec3 roC = ro, rdC = rd;\n  float wtC = 1.0;\n  int modeC = 0;                    // 0 primary, 1 reflection, 2 refraction (below water)\n  float primaryT = 1e9;\n\n  for (int phase = 0; phase < uPhases; phase++){\n    if (phase > 0){\n      if (q1h){ roC = q1o; rdC = q1d; wtC = q1w; modeC = q1m; q1h = false; }\n      else if (q2h){ roC = q2o; rdC = q2d; wtC = q2w; modeC = q2m; q2h = false; }\n      else break;\n    }\n\n    Hit h;\n    bool got = traceScene(roC, rdC, 150.0, true, h);\n    if (phase == 0) primaryT = got ? h.t : 1e9;\n\n    if (!got || h.kind == 3){\n      acc += wtC * vec3(0.085, 0.09, 0.088);\n      continue;\n    }\n\n    if (h.kind == 2){\n      /* water surface hit */\n      vec3 N = h.n;\n      float cosI = clamp(dot(-rdC, N), 0.0, 1.0);\n      float F = waterFresnel(cosI);\n      vec3 R = reflect(rdC, N);\n      if (R.y < 0.012){ R.y = 0.012; R = normalize(R); }\n      vec3 T = refract(rdC, N, 1.0 / 1.333);\n      if (dot(T, T) < 0.1) T = reflect(rdC, N);\n      T = normalize(T);\n\n      if (modeC == 0){\n        /* primary water: real traced reflection + real traced refraction through the surface */\n        q1o = h.p + vec3(0.0, 0.014, 0.0); q1d = R; q1w = wtC * F; q1m = 1; q1h = true;\n        q2o = h.p - vec3(0.0, 0.012, 0.0); q2d = T; q2w = wtC * (1.0 - F); q2m = 2; q2h = true;\n      } else if (modeC == 1){\n        /* a tile reflection ray landed on the pool: wavy refraction is traced in the next\n           phase, with a cheap soft reflection term so the water still reads as water */\n        acc += wtC * F * waterSheen(R);\n        q2o = h.p - vec3(0.0, 0.012, 0.0); q2d = T; q2w = wtC * (1.0 - F); q2m = 2; q2h = true;\n      } else {\n        acc += wtC * vec3(0.03, 0.13, 0.15);\n      }\n      continue;\n    }\n\n    /* opaque surface (tile, grout, light fixture) */\n    Surface s = materialAt(h, h.n, rdC);\n    bool under = (modeC == 2) || isUnderwaterPoint(h.p);\n    vec3 c = evalDirect(roC, rdC, h, s, under);\n    if (modeC == 2){\n      float d = h.t + 0.08;\n      vec3 trans = exp(-d * vec3(0.49, 0.112, 0.082));\n      vec3 scatter = vec3(0.014, 0.205, 0.20) * (1.0 - exp(-d * 0.25));\n      c = c * trans + scatter;\n    }\n    acc += c * wtC;\n\n    if (modeC == 0 && !under){\n      vec3 R; float F;\n      if (solidReflection(s, h.n, rdC, R, F)){\n        q1o = h.p + h.n * 0.012; q1d = R; q1w = wtC * F; q1m = 1; q1h = true;\n      }\n    }\n  }\n\n  vec3 col = acc;\n  if (primaryT < 1e8){\n    float fa = 1.0 - exp(-primaryT * 0.0044);\n    col = mix(col, vec3(0.195, 0.195, 0.185), fa);\n  }\n\n  col = max(col, vec3(0.0));\n#ifdef HDR_BUFFER\n  fragColor = vec4(col, 1.0);\n#else\n  fragColor = vec4(col / (1.0 + col), 1.0);\n#endif\n}\n";
+const SCENE_FRAG = "#version 300 es\nprecision highp float;\nprecision highp int;\n\nout vec4 fragColor;\n\nuniform vec2  uResolution;\nuniform float uTime;\nuniform vec3  uCamPos;\nuniform mat3  uCamBasis;\nuniform float uInvTanFov;\nuniform float uFrame;\nuniform int uPhases;\nuniform int uRoomCount;\nuniform int uTraceIters;\nuniform int uObCount;\nuniform int uLightCount;\nuniform vec2 uJitter;\n\n#define PI  3.14159265359\n#define TAU 6.28318530718\n#define WATER_Y (-0.055)\n#define SUN_DIR normalize(vec3(-0.22, 0.16, -1.0))\n\nconst vec2 POOL_C = vec2(-2.1, -3.7);\nconst vec2 POOL_H = vec2(4.5, 4.5);\n\n/* ──────────────────────────────────────────────────────────────\n   small utilities: hashes, value noise, fbm\n   ────────────────────────────────────────────────────────────── */\nfloat hash11(float p){ p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }\nfloat hash21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\nfloat hash31(vec3 p3){ p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }\nvec2 hash22(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }\nvec3 lin(float r, float g, float b){ return pow(max(vec3(r, g, b), vec3(0.0)), vec3(2.2)); }\n\nfloat vnoise(vec2 p){\n  vec2 i = floor(p), f = fract(p);\n  f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),\n             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);\n}\nfloat fbm2(vec2 p){\n  float s = 0.0, a = 0.5;\n  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);\n  for (int i = 0; i < 3; i++){\n    s += a * vnoise(p);\n    p = rot * p * 2.03 + vec2(13.7, 7.1);\n    a *= 0.5;\n  }\n  return s / 0.875;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   the sky beyond the open courtyard: a low, endless afternoon\n   ────────────────────────────────────────────────────────────── */\nvec3 skyColor(vec3 rd){\n  rd = normalize(rd);\n  float h = rd.y;\n  float hz = dot(normalize(rd.xz + vec2(1e-5)), normalize(SUN_DIR.xz));\n  float sunAz = pow(clamp(hz * 0.5 + 0.5, 0.0, 1.0), 2.0);\n\n  // a broad, stylised late-afternoon sky: honey horizon, mint band, violet dome\n  vec3 horizonWarm = vec3(1.36, 0.51, 0.09);\n  vec3 horizonCool = vec3(0.21, 0.12, 0.25);\n  vec3 horizon = mix(horizonCool, horizonWarm, sunAz);\n  vec3 lowAqua  = vec3(0.052, 0.35, 0.47);\n  vec3 violet   = vec3(0.235, 0.062, 0.445);\n  vec3 zenith   = vec3(0.025, 0.040, 0.16);\n  vec3 col;\n\n  if (h < 0.0) {\n    // below the horizon: a hazy, weightless sea of light\n    col = mix(horizon * 0.55, vec3(0.055, 0.14, 0.19), smoothstep(0.0, -0.13, h));\n  } else {\n    col = mix(horizon, lowAqua, smoothstep(0.0, 0.018, h));\n    col = mix(col, violet, smoothstep(0.040, 0.105, h));\n    col = mix(col, zenith, smoothstep(0.120, 0.52, h));\n    col += vec3(0.30, 0.012, 0.19) * exp(-pow((h - 0.050) * 27.0, 2.0)) * (0.25 + 0.75 * sunAz);\n\n    float sd = max(dot(rd, SUN_DIR), 0.0);\n    col += vec3(1.10, 0.24, 0.028) * pow(sd, 55.0) * 0.14;\n    col += vec3(1.55, 0.45, 0.090) * pow(sd, 420.0) * 0.36;\n    float disc = smoothstep(0.99976, 0.99989, sd);\n    col += vec3(8.8, 3.5, 0.80) * disc;\n\n    if (h > 0.015) {\n      vec2 cp = rd.xz / (h + 0.11);\n      cp.x *= 0.36; cp.y *= 0.90;\n      float cl = fbm2(cp * 1.25 + vec2(2.1, 6.4));\n      cl = smoothstep(0.64, 0.84, cl) * smoothstep(0.015, 0.07, h) * (1.0 - smoothstep(0.28, 0.62, h));\n      float az = clamp(sunAz, 0.0, 1.0);\n      vec3 ccol = mix(vec3(0.18, 0.09, 0.32), vec3(0.82, 0.38, 0.20), az);\n      col = mix(col, col * 0.90 + ccol * 0.15, cl * 0.26);\n    }\n  }\n  return max(col, vec3(0.0));\n}\n\n/* ──────────────────────────────────────────────────────────────\n   architecture: a union of tiled rooms and a handful of solid blocks\n   (exact slab intersections - no screen-space shortcuts)\n   ────────────────────────────────────────────────────────────── */\nconst int ROOM_COUNT = 10;\nconst vec3 RMIN[ROOM_COUNT] = vec3[ROOM_COUNT](\n  vec3(-8.8,  0.00, -12.0),   // 0  main pool hall\n  vec3(-6.6, -1.58,  -8.2),   // 1  pool basin\n  vec3(-2.4,  0.00, -43.5),   // 2  long far corridor\n  vec3(-8.8,  0.00, -15.0),   // 3  prism light alcove\n  vec3( 8.6,  0.00,  -9.0),   // 4  side gallery A\n  vec3(11.8,  0.00,  -9.0),   // 5  side gallery back\n  vec3( 8.6,  0.00,  -2.7),   // 6  side gallery B\n  vec3(-22.0, 0.00,  -6.8),   // 7  left corridor\n  vec3(-25.0, 0.00,  -8.4),   // 8  left end room\n  vec3( 0.6,  0.00, -32.0)    // 9  right cross corridor\n);\nconst vec3 RMAX[ROOM_COUNT] = vec3[ROOM_COUNT](\n  vec3( 8.8,  5.60,   6.4),\n  vec3( 2.4,  0.35,   0.8),\n  vec3( 0.8,  4.65, -11.8),\n  vec3(-3.6,  5.60, -11.8),\n  vec3(12.2,  5.00,  -5.8),\n  vec3(17.5,  5.00,  -0.5),\n  vec3(12.2,  5.00,   0.5),\n  vec3(-8.6,  4.65,  -3.2),\n  vec3(-21.8, 4.65,  -1.4),\n  vec3(11.5,  4.65, -28.8)\n);\n\nconst int OB_COUNT = 6;\nconst vec3 OMIN[OB_COUNT] = vec3[OB_COUNT](\n  vec3( 1.30, -1.65, -7.36),  // column rising out of the water\n  vec3( 3.79,  0.00, -8.79),  // hall columns\n  vec3( 3.79,  0.00, -4.39),\n  vec3(-6.60, -1.65, -8.20),  // wide submerged steps\n  vec3(-5.78, -1.65, -8.20),\n  vec3(-8.80,  4.65, -12.45)  // lintel framing the prism doorway\n);\nconst vec3 OMAX[OB_COUNT] = vec3[OB_COUNT](\n  vec3( 2.20,  5.75, -6.46),\n  vec3( 4.51,  5.60, -8.07),\n  vec3( 4.51,  5.60, -3.67),\n  vec3(-5.78, -0.82,  0.80),\n  vec3(-5.02, -1.19,  0.80),\n  vec3(-3.60,  5.75, -11.55)\n);\n\nstruct Hit {\n  float t;\n  vec3  p;\n  vec3  n;\n  int   kind;       // 0 none, 1 solid, 2 water, 3 open sky\n  bool  obstacle;\n  bool  sky;\n  int   obj;\n};\n\nbool insideRoom(vec3 p, int i){\n  return all(greaterThanEqual(p, RMIN[i])) && all(lessThanEqual(p, RMAX[i]));\n}\n\nbool openExit(int boxId, int axis, float sg){\n  // every room is now fully enclosed; the broken-open sky has been replaced by a prism light box\n  return false;\n}\n\nbool hitObstacles(vec3 ro, vec3 rd, float tMax, inout float bestT, out vec3 n, out int obId){\n  bool hit = false;\n  vec3 inv = 1.0 / (rd + vec3(1e-9));\n  for (int i = 0; i < uObCount; i++){\n    vec3 ta = (OMIN[i] - ro) * inv;\n    vec3 tb = (OMAX[i] - ro) * inv;\n    vec3 tlo = min(ta, tb), thi = max(ta, tb);\n    float tn = max(max(tlo.x, tlo.y), tlo.z);\n    float tf = min(min(thi.x, thi.y), thi.z);\n    if (tf >= max(tn, 0.0) && tn > 0.001 && tn < tMax && tn < bestT){\n      int ax = (tn == tlo.x) ? 0 : ((tn == tlo.y) ? 1 : 2);\n      vec3 nn = vec3(0.0);\n      nn[ax] = -sign(rd[ax]);\n      bestT = tn; n = nn; obId = i; hit = true;\n    }\n  }\n  return hit;\n}\n\nbool traceWorld(vec3 ro, vec3 rd, float tMax, bool withObs, out Hit h){\n  h = Hit(1e9, vec3(0.0), vec3(0.0, 1.0, 0.0), 0, false, false, -1);\n  float tcur = 0.0;\n  bool found = false;\n  float hitT = tMax + 1.0;\n  int hitBox = -1, hitAxis = 0;\n  float hitSign = 0.0;\n\n  for (int iter = 0; iter < uTraceIters; iter++){\n    vec3 p = ro + rd * (tcur + 0.0008);\n    float bestExit = 1e9;\n    int bestBox = -1, bestAxis = 0;\n    float bestSign = 0.0;\n    for (int i = 0; i < uRoomCount; i++){\n      if (insideRoom(p, i)){\n        float te = 1e9; int ax = 0; float sg = 0.0;\n        for (int a = 0; a < 3; a++){\n          float r = rd[a];\n          if (abs(r) < 1e-7) continue;\n          float lim = r > 0.0 ? RMAX[i][a] : RMIN[i][a];\n          float tt = (lim - p[a]) / r;\n          if (tt < te){ te = tt; ax = a; sg = r > 0.0 ? 1.0 : -1.0; }\n        }\n        if (te < bestExit){ bestExit = te; bestBox = i; bestAxis = ax; bestSign = sg; }\n      }\n    }\n    if (bestBox < 0){ if (iter == 0) return false; break; }\n    float exitT = tcur + 0.0008 + bestExit;\n    vec3 pe = ro + rd * (exitT + 0.0015);\n    bool more = false;\n    for (int i = 0; i < uRoomCount; i++){ if (insideRoom(pe, i)){ more = true; break; } }\n    if (more){ tcur = exitT + 0.0015; continue; }\n    found = true; hitT = exitT; hitBox = bestBox; hitAxis = bestAxis; hitSign = bestSign;\n    break;\n  }\n  if (!found || hitT > tMax) return false;\n\n  vec3 n = vec3(0.0);\n  n[hitAxis] = -hitSign;          // surface normal points back into the room\n  h.t = hitT; h.p = ro + rd * hitT; h.n = n; h.obstacle = false;\n  h.sky = openExit(hitBox, hitAxis, hitSign);\n  h.kind = h.sky ? 3 : 1; h.obj = hitBox;\n\n  if (withObs){\n    vec3 on = vec3(0.0); int oi = -1;\n    float ot = h.t;\n    if (hitObstacles(ro, rd, tMax, ot, on, oi)){\n      h.t = ot; h.p = ro + rd * ot; h.n = on; h.obstacle = true; h.sky = false; h.kind = 1; h.obj = 20 + oi;\n    }\n  }\n  return true;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   pool geometry, waves\n   ────────────────────────────────────────────────────────────── */\nfloat poolSDF(vec2 q){\n  vec2 d = abs(q - POOL_C) - POOL_H;\n  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);\n}\n\nfloat waveHeight(vec2 p, float t){\n  float h = 0.0;\n  vec2 q = p + vec2(1.7, 4.2);\n  h += 0.020 * sin(dot(q, vec2(0.72, 0.38)) * 1.45 + t * 0.82);\n  h += 0.014 * sin(dot(q, vec2(-0.34, 0.86)) * 2.10 - t * 1.02 + sin(q.x * 0.35 + 0.5) * 0.8);\n  h += 0.007 * sin(dot(q, vec2(0.88, -0.42)) * 3.40 + t * 1.38 + q.y * 0.21);\n\n  vec2 w = q * 1.25 + vec2(t * 0.085, -t * 0.060);\n  w += 0.65 * vec2(sin(w.y * 1.35 + t * 0.33), cos(w.x * 1.25 - t * 0.29));\n  h += (vnoise(w * 1.55) - 0.5) * 0.033;\n\n  vec2 w2 = q * 2.80 + vec2(-t * 0.110, t * 0.085);\n  w2 += 0.45 * vec2(sin(w2.y * 1.7), cos(w2.x * 1.5));\n  h += (vnoise(w2 * 1.25) - 0.5) * 0.012;\n\n  // a soft ring of ripples radiating from the column standing in the pool\n  float dd = length(p - vec2(1.75, -6.91));\n  h += 0.010 * sin(dd * 15.0 - t * 2.4) * exp(-dd * 1.15) * smoothstep(0.3, 0.7, dd);\n  return h;\n}\n\nvec3 waterNormal(vec2 p, float t){\n  float e = 0.028;\n  float h0 = waveHeight(p, t);\n  float hx = waveHeight(p + vec2(e, 0.0), t);\n  float hz = waveHeight(p + vec2(0.0, e), t);\n  return normalize(vec3(-(hx - h0) / e * 1.08, 1.0, -(hz - h0) / e * 1.08));\n}\n\nvec3 puddleNormal(vec2 p){\n  vec3 n = waterNormal(p * 0.72 + vec2(3.1, 7.4), uTime * 0.42);\n  return normalize(vec3(n.x * 0.10, 1.0, n.z * 0.10));\n}\n\nbool traceScene(vec3 ro, vec3 rd, float tMax, bool withWater, out Hit h){\n  bool solid = traceWorld(ro, rd, tMax, true, h);\n  if (withWater && ro.y > WATER_Y + 0.004 && rd.y < -0.0001){\n    float tw = (WATER_Y - ro.y) / rd.y;\n    if (tw > 0.001 && tw < tMax){\n      vec3 pw = ro + rd * tw;\n      if (poolSDF(pw.xz) < 0.0 && (!solid || tw < h.t - 0.002)){\n        h.t = tw; h.p = pw; h.n = waterNormal(pw.xz, uTime);\n        h.obstacle = false; h.sky = false; h.kind = 2; h.obj = 99;\n        return true;\n      }\n    }\n  }\n  return solid;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   caustics - a folded network of focused light for submerged tiles\n   ────────────────────────────────────────────────────────────── */\nfloat causticPattern(vec2 uv, float time){\n  vec2 p = mod(uv * TAU * 0.55 + vec2(0.6, 1.9), TAU) - 250.0;\n  vec2 i = p;\n  float c = 1.0;\n  float inten = 0.0045;\n  float t = time * 0.44;\n  for (int n = 0; n < 4; n++){\n    float tt = t * (1.0 - 3.5 / float(n + 1));\n    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));\n    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));\n  }\n  c /= 4.0;\n  c = 1.17 - pow(c, 1.4);\n  float ca = pow(abs(c), 8.0);\n  return clamp(ca, 0.0, 3.0);\n}\n\n/* ──────────────────────────────────────────────────────────────\n   glazed ceramic tiles: a true, straight-set grid.  Each tile is one\n   rounded square in its own cell — never shifted, never rotated.  A\n   continuous narrow roll-over around all four edges and corners bends\n   the normal outward; the flat face and its curved rim are the same\n   surface, sampled by the same ray-traced reflection / refraction.\n   ────────────────────────────────────────────────────────────── */\nstruct Surface {\n  vec3  albedo;\n  vec3  emission;\n  vec3  N;\n  float rough;\n  float f0;\n  float ao;\n  float wet;\n};\n\nfloat sdRoundRect(vec2 p, vec2 hs, float r){\n  vec2 d = abs(p) - hs + vec2(r);\n  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;\n}\n\nvoid tileLayer(inout Surface s, vec3 gn, vec3 T1, vec3 T2, vec2 uv, float tileSize, int pal, vec2 seed){\n  float groutW  = tileSize * 0.036;\n  float edgeW   = tileSize * 0.044;\n  float cornerR = tileSize * 0.044;\n\n  vec2 g = uv / tileSize;\n  vec2 cell = floor(g);\n  vec2 f = fract(g);\n  vec2 q = (f - 0.5) * tileSize;\n  vec2 hs = vec2(tileSize * 0.5 - groutW * 0.5);\n  float sd = sdRoundRect(q, hs, cornerR);\n\n  float r1 = hash21(cell * 1.73 + seed * 2.3 + float(pal) * 7.7);\n  float r2 = hash21(cell * 2.39 + seed * 3.7 + float(pal) * 5.1 + 9.0);\n\n  /* exposed grout line: recessed, matte, slightly grainy. no tiles are ever cropped or shifted. */\n  if (sd > 0.0){\n    if (pal == 2) s.albedo = lin(0.050, 0.105, 0.140);\n    else if (pal == 3) s.albedo = lin(0.45, 0.445, 0.415);\n    else s.albedo = lin(0.44, 0.43, 0.395);\n    float gnz = vnoise(uv * 46.0 + cell * 2.7);\n    s.albedo *= 0.86 + 0.26 * gnz;\n    s.N = gn;\n    s.rough = 0.84;\n    s.f0 = 0.012;\n    s.ao *= 0.88;\n    s.wet = 0.0;\n    return;\n  }\n\n  /* one continuous surface: flat front face rolls smoothly into all four curved edges */\n  float eps = 0.0024;\n  vec2 gq = vec2(sdRoundRect(q + vec2(eps, 0.0), hs, cornerR) - sd,\n                 sdRoundRect(q + vec2(0.0, eps), hs, cornerR) - sd);\n  gq = normalize(gq + vec2(1e-8));\n  float e = clamp(-sd / edgeW, 0.0, 1.0);\n  float qv = 1.0 - e;\n  /* narrow, true quarter-round: the slope runs all the way to a near-vertical tangent\n     at the very last pixels, instead of flattening into a chamfer-like mirror strip. */\n  float slope = 0.325 * min(3.4, qv * inversesqrt(max(1.0 - qv * qv, 0.0009)));\n  s.N = normalize(gn + (T1 * gq.x + T2 * gq.y) * slope);\n\n  vec3 alb = vec3(0.6);\n  float tr = 0.055;\n\n  if (pal == 0 || pal == 4){             // walls, columns, lintel: one unified ivory\n    alb = lin(0.835, 0.815, 0.735);\n    tr = 0.058;\n  } else if (pal == 1){                  // pool deck: one warm stone tone\n    alb = lin(0.765, 0.728, 0.652);\n    tr = 0.064;\n  } else if (pal == 2){                  // pool: little blue / teal mosaic\n    if (r1 < 0.12) alb = lin(0.075, 0.165, 0.255);\n    else if (r1 < 0.30) alb = lin(0.13, 0.27, 0.365);\n    else if (r1 < 0.50) alb = lin(0.215, 0.40, 0.48);\n    else if (r1 < 0.68) alb = lin(0.34, 0.54, 0.59);\n    else if (r1 < 0.84) alb = lin(0.55, 0.70, 0.70);\n    else if (r1 < 0.935) alb = lin(0.765, 0.81, 0.75);\n    else alb = lin(0.065, 0.12, 0.185);\n    alb *= 0.88 + 0.18 * r2;\n    tr = 0.060 + 0.026 * r2;\n  } else {                               // ceiling: one quiet off-white\n    alb = lin(0.835, 0.825, 0.78);\n    tr = 0.110;\n  }\n\n  float mott = vnoise(uv * 5.3 + cell * 2.1);\n  float speck = vnoise(uv * 27.0 + cell * 7.3);\n  alb *= (0.965 + 0.050 * mott) * (0.985 + 0.028 * speck);\n  /* the pool mosaic keeps its multi-tone palette; all plain tiles share one colour */\n  alb *= pal == 2 ? (0.94 + 0.09 * r1) : (0.992 + 0.016 * r1);\n\n  s.albedo = alb;\n  s.rough = tr + 0.018 * (1.0 - e);\n  s.f0 = pal == 2 ? 0.060 : 0.084;\n  s.ao *= mix(0.88, 1.0, smoothstep(0.0, 0.50, e));\n  s.wet = 0.0;\n}\n\nfloat box2DDist(vec2 q, vec2 mn, vec2 mx){\n  vec2 d = max(max(mn - q, q - mx), 0.0);\n  return length(d);\n}\n\nfloat pillarFootprintDist(vec2 q){\n  float d = box2DDist(q, vec2(1.30, -7.36), vec2(2.20, -6.46));\n  d = min(d, box2DDist(q, vec2(3.79, -8.79), vec2(4.51, -8.07)));\n  d = min(d, box2DDist(q, vec2(3.79, -4.39), vec2(4.51, -3.67)));\n  return d;\n}\n\n/* cheap analytic contact shadows that quietly ground the architecture */\nvoid applyContactAO(inout Surface s, vec3 p, vec3 gn, bool obstacle){\n  float ao = 1.0;\n  if (obstacle){\n    float dBase = p.y > -0.05 ? p.y : 12.0;\n    ao *= mix(0.66, 1.0, smoothstep(0.0, 0.62, dBase));\n  } else if (gn.y > 0.5 && abs(p.y) < 0.08){\n    float dCol = pillarFootprintDist(p.xz);\n    ao *= mix(0.62, 1.0, smoothstep(0.0, 0.55, dCol));\n    if (p.x > -8.8 && p.x < 8.8 && p.z > -12.0 && p.z < 6.4){\n      float dw = min(min(p.x + 8.8, 8.8 - p.x), min(p.z + 12.0, 6.4 - p.z));\n      ao *= mix(0.74, 1.0, smoothstep(0.0, 0.48, dw));\n    }\n  } else if (abs(gn.y) < 0.5){\n    if (p.y > -0.2) ao *= mix(0.70, 1.0, smoothstep(0.0, 0.55, p.y));\n    float ceilH = 4.65;\n    if (p.z > -12.0 && abs(p.x) < 8.8) ceilH = 5.6;\n    else if (p.z < -11.9 && p.x < -3.55) ceilH = 5.6;\n    else if (p.x > 8.55) ceilH = 5.0;\n    else if (p.x < -8.55) ceilH = 4.65;\n    float dTop = ceilH - p.y;\n    ao *= mix(0.78, 1.0, smoothstep(0.0, 0.55, dTop));\n  }\n  s.ao *= ao;\n}\n\nfloat stripFixture(float across, float along, float period, float len, float halfW, float phase){\n  float f = mod(along + phase * period, period);\n  if (abs(across) < halfW + 0.075 && f < len + 0.14){\n    if (abs(across) < halfW && f > 0.07 && f < len + 0.07){\n      float bar = abs(mod(f - 0.07, len * 0.25) - len * 0.125);\n      if (bar > len * 0.095) return 0.5;\n      return 1.0;\n    }\n    return 0.5;\n  }\n  return 0.0;\n}\n\nfloat hallPanelMask(vec2 q, out float localX){\n  localX = 0.0;\n  float row = floor((q.y + 12.0 - 1.8) / 3.6 + 0.5);\n  float dz = q.y - (-10.2 + row * 3.6);\n  float col = floor((q.x + 5.0) / 5.0 + 0.5);\n  float dx = q.x - (-5.0 + col * 5.0);\n  if (row < 0.0 || row > 4.0 || col < 0.0 || col > 2.0) return 0.0;\n  vec2 ad = vec2(abs(dx), abs(dz));\n  if (ad.x < 1.22 && ad.y < 0.30){\n    localX = dx;\n    if (ad.x < 1.13 && ad.y < 0.205){\n      float tube = abs(mod(dx + 1.13, 0.75333) - 0.37667);\n      if (tube > 0.352) return 0.5;\n      return 1.0;\n    }\n    return 0.5;\n  }\n  return 0.0;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   material selection.  Overlays are checked first and return early; the\n   tiled surface then calls tileLayer from exactly one place, so ANGLE/D3D11\n   compiles one copy of the tile shader instead of six.\n   ────────────────────────────────────────────────────────────── */\nSurface materialAt(Hit h, vec3 gn, vec3 rd){\n  Surface s;\n  s.albedo = vec3(0.42); s.emission = vec3(0.0); s.N = gn;\n  s.rough = 0.10; s.f0 = 0.054; s.ao = 1.0; s.wet = 0.0;\n  vec3 p = h.p;\n\n  vec3 T1, T2; vec2 uv;\n  if (abs(gn.y) > 0.5){ T1 = vec3(1.0, 0.0, 0.0); T2 = vec3(0.0, 0.0, 1.0); uv = p.xz; }\n  else if (abs(gn.x) > 0.5){ T1 = vec3(0.0, 0.0, 1.0); T2 = vec3(0.0, 1.0, 0.0); uv = vec2(p.z, p.y); }\n  else { T1 = vec3(1.0, 0.0, 0.0); T2 = vec3(0.0, 1.0, 0.0); uv = vec2(p.x, p.y); }\n\n  float dp = poolSDF(p.xz);\n  bool inPool = dp < 0.0;\n  bool isCeil = gn.y < -0.5;\n  bool isFloor = gn.y > 0.5;\n  float edgeDist = min(min(p.x - (POOL_C.x - POOL_H.x), (POOL_C.x + POOL_H.x) - p.x),\n                       min(p.z - (POOL_C.y - POOL_H.y), (POOL_C.y + POOL_H.y) - p.z));\n  const float WT = 0.46;\n  const float PT = 0.285;\n\n  /* ── ceilings: glowing fluorescent panels, otherwise ceiling tiles ── */\n  if (isCeil){\n    float m = 0.0, lx = 0.0;\n    bool hallCeil = (abs(p.y - 5.6) < 0.14 && p.x > -8.75 && p.x < 8.75 && p.z > -11.95 && p.z < 6.35);\n    if (hallCeil){\n      m = hallPanelMask(p.xz, lx);\n    } else if (p.z < -11.7 && p.x > -2.45 && p.x < 0.85 && p.y < 4.8){\n      m = stripFixture(p.x + 0.8, p.z, 3.2, 1.90, 0.22, 14.0 / 3.2);\n    } else if (p.x > 0.60 && p.x < 11.55 && p.z > -32.1 && p.z < -28.7 && p.y < 4.8){\n      m = stripFixture(p.z + 30.4, p.x, 2.8, 1.40, 0.20, 0.3);\n    } else if (p.x > 8.5 && p.x < 12.3 && p.z > -9.2 && p.z < 0.7 && p.y > 4.8){\n      m = stripFixture(p.x - 10.4, p.z, 3.0, 1.50, 0.22, 0.2);\n    } else if (p.x >= 12.3 && p.x < 17.6 && p.z > -9.2 && p.z < -0.4 && p.y > 4.8){\n      m = stripFixture(p.x - 14.65, p.z, 3.2, 1.60, 0.24, 0.1);\n    } else if (p.x < -8.55 && p.x > -22.1 && p.z > -6.9 && p.z < -3.1 && p.y < 4.8){\n      m = stripFixture(p.z + 5.0, p.x, 3.0, 1.50, 0.22, 0.4);\n    } else if (p.x < -21.7 && p.y < 4.8 && p.z > -8.5 && p.z < -1.3){\n      m = stripFixture(p.z + 4.9, p.x, 3.4, 1.60, 0.24, 0.2);\n    }\n    if (m > 0.25){\n      if (m > 0.75){\n        s.albedo = vec3(0.11, 0.105, 0.09);\n        s.rough = 0.10; s.f0 = 0.05;\n        float fade = hallCeil ? (0.90 + 0.10 * smoothstep(0.0, 0.22, 1.13 - abs(lx))) : 1.0;\n        s.emission = vec3(1.0, 0.935, 0.82) * (hallCeil ? 4.35 : 4.15) * fade;\n      } else {\n        s.albedo = lin(0.18, 0.175, 0.16);\n        s.rough = 0.30; s.f0 = 0.22;\n        s.emission = vec3(0.0);\n      }\n      return s;\n    }\n    /* plain ceiling tile: fall through to the single shared tileLayer call below */\n  }\n\n  /* ── the prism door: five soft columns of coloured glass ── */\n  if (!h.obstacle && gn.z > 0.8 && abs(p.z + 15.0) < 0.06 && p.x > -8.85 && p.x < -3.55){\n    vec2 q = vec2(p.x + 6.2, p.y - 2.33);\n    float sd = sdRoundRect(q, vec2(2.46, 2.17), 0.08);\n    if (sd < 0.055){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.055){\n        float u = clamp((p.x + 8.63) / 4.86, 0.0, 0.9999);\n        float cu = u * 5.0;\n        int bi = int(cu);\n        float uf = fract(cu);\n        vec3 cc = vec3(0.0), cn = vec3(0.0);\n        if (bi == 0){ cc = vec3(0.98, 0.72, 0.055); cn = vec3(0.24, 0.82, 0.38); }\n        else if (bi == 1){ cc = vec3(0.24, 0.82, 0.38); cn = vec3(0.045, 0.52, 0.92); }\n        else if (bi == 2){ cc = vec3(0.045, 0.52, 0.92); cn = vec3(0.44, 0.24, 0.95); }\n        else if (bi == 3){ cc = vec3(0.44, 0.24, 0.95); cn = vec3(0.98, 0.12, 0.54); }\n        else { cc = vec3(0.98, 0.12, 0.54); cn = vec3(0.98, 0.12, 0.54); }\n        vec3 c = mix(cc, cn, 0.16 * uf + 0.84 * smoothstep(0.93, 1.0, uf));\n        float seam = smoothstep(0.90, 1.0, abs(fract(cu) - 0.5) * 2.0);\n        c *= 1.0 - 0.15 * seam;\n        c *= 0.90 + 0.10 * cos((p.y - 2.3) * 1.15);\n        float sill = 1.0 - smoothstep(0.18, 0.35, p.y);\n        c = mix(c, vec3(0.93, 0.88, 0.79) * (0.88 + 0.12 * cc), sill * 0.40);\n        c += vec3(0.11, 0.095, 0.075) * sill;\n        c *= 0.84 + 0.23 * vnoise(vec2(p.x * 1.1 + uTime * 0.04, p.y * 0.55 + 3.3));\n        c += vec3(0.13, 0.105, 0.07) * exp(-p.y * 2.0);\n        c *= 1.0 + 0.020 * sin(uTime * 0.45 + p.y * 1.2 + u * 8.0);\n        s.albedo = vec3(0.03); s.rough = 0.16; s.f0 = 0.04;\n        s.emission = c * 1.34;\n      } else {\n        s.albedo = lin(0.78, 0.775, 0.72);\n        s.rough = 0.07; s.f0 = 0.055; s.ao = 1.0;\n        s.emission = vec3(0.055, 0.053, 0.046);\n      }\n      return s;\n    }\n  }\n\n  /* ── quiet frosted exits at the ends of the extra corridors ── */\n  if (!h.obstacle && gn.z > 0.8 && abs(p.z + 43.5) < 0.05 && p.x > -2.3 && p.x < 0.7 && p.y < 4.5){\n    vec2 q = vec2(p.x + 0.8, p.y - 2.02);\n    float sd = sdRoundRect(q, vec2(1.15, 1.88), 0.34);\n    if (sd < 0.045){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.075){\n        vec3 glow = mix(vec3(1.10, 1.00, 0.85), vec3(1.03, 1.00, 0.93), smoothstep(0.15, 0.95, clamp(p.y / 3.9, 0.0, 1.0))) * 1.60;\n        glow *= 0.92 + 0.08 * smoothstep(0.0, 0.45, abs(q.x));\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05;\n        s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x < -0.8 && abs(p.x - 11.5) < 0.05 && abs(p.z + 30.4) < 1.4 && p.y < 4.5){\n    vec2 q = vec2(p.z + 30.4, p.y - 1.95);\n    float sd = sdRoundRect(q, vec2(0.56, 1.78), 0.46);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.07, 0.96, 0.82), vec3(0.95, 0.985, 0.97), smoothstep(0.10, 0.95, clamp(p.y / 3.7, 0.0, 1.0))) * 1.48;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x < -0.8 && abs(p.x - 17.5) < 0.05 && abs(p.z + 4.75) < 1.8 && p.y < 4.6){\n    vec2 q = vec2(p.z + 4.75, p.y - 2.05);\n    float sd = sdRoundRect(q, vec2(1.38, 1.85), 0.50);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.08, 0.95, 0.80), vec3(0.95, 0.975, 0.95), smoothstep(0.05, 0.95, clamp(p.y / 3.9, 0.0, 1.0))) * 1.36;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n  if (!h.obstacle && gn.x > 0.8 && abs(p.x + 25.0) < 0.05 && abs(p.z + 4.9) < 2.2 && p.y < 4.5){\n    vec2 q = vec2(p.z + 4.9, p.y - 2.0);\n    float sd = sdRoundRect(q, vec2(0.95, 1.75), 0.44);\n    if (sd < 0.06){\n      s.N = gn; s.ao = 1.0; s.wet = 0.0;\n      if (sd < -0.07){\n        vec3 glow = mix(vec3(1.07, 0.94, 0.80), vec3(1.0, 0.96, 0.86), smoothstep(0.05, 0.95, clamp(p.y / 3.7, 0.0, 1.0))) * 1.42;\n        s.albedo = vec3(0.07); s.rough = 0.10; s.f0 = 0.05; s.emission = glow;\n      } else {\n        s.albedo = lin(0.25, 0.245, 0.22); s.rough = 0.32; s.f0 = 0.22; s.emission = vec3(0.0);\n      }\n      return s;\n    }\n  }\n\n  /* ── one shared tiled-surface call for every remaining pixel ── */\n  int pal; float tsz; vec2 seed; int aoMode;\n  if (h.obstacle){\n    if (inPool && p.y < 0.20){ pal = 2; tsz = PT; seed = vec2(1.3, 5.1); aoMode = 0; }\n    else { pal = 4; tsz = WT; seed = vec2(2.1, 0.9); aoMode = 1; }\n  } else if (isFloor && p.y < -0.10 && inPool){\n    pal = 2; tsz = PT; seed = vec2(1.3, 5.1); aoMode = 2;\n  } else if (isFloor){\n    pal = 1; tsz = WT; seed = vec2(3.7, 2.2); aoMode = 3;\n  } else if (isCeil){\n    pal = 3; tsz = WT; seed = vec2(5.3, 1.7); aoMode = 0;\n  } else {\n    pal = 0; tsz = WT; seed = vec2(7.1, 4.3); aoMode = 4;\n  }\n\n  tileLayer(s, gn, T1, T2, uv, tsz, pal, seed);\n\n  if (aoMode == 2){\n    s.ao *= mix(0.80, 1.0, smoothstep(0.0, 0.34, edgeDist));\n  } else if (aoMode != 0){\n    applyContactAO(s, p, gn, aoMode == 1);\n  }\n  return s;\n}\n\n/* ──────────────────────────────────────────────────────────────\n   lighting\n   ────────────────────────────────────────────────────────────── */\nconst vec3 LPOS[9] = vec3[9](\n  vec3(-4.8, 5.05, -7.8), vec3(-1.8, 5.05, -4.8), vec3(3.2, 5.05, -5.0),\n  vec3(-3.8, 5.05,  1.5), vec3(3.8, 5.05,  2.0),\n  vec3(-0.8, 4.10, -18.0), vec3(-0.8, 4.10, -27.0), vec3(-0.8, 4.10, -36.5),\n  vec3( 6.2, 4.10, -30.4)\n);\nconst vec3 LCOL[9] = vec3[9](\n  vec3(1.0, 0.935, 0.82) * 1.35, vec3(1.0, 0.935, 0.82) * 1.42, vec3(1.0, 0.935, 0.82) * 1.38,\n  vec3(1.0, 0.935, 0.82) * 1.28, vec3(1.0, 0.935, 0.82) * 1.32,\n  vec3(1.0, 0.92, 0.80) * 1.32, vec3(1.0, 0.92, 0.80) * 1.30, vec3(1.0, 0.92, 0.80) * 1.30,\n  vec3(0.86, 0.93, 0.92) * 1.12\n);\n\nbool isUnderwaterPoint(vec3 p){\n  return poolSDF(p.xz) < 0.0 && p.y < WATER_Y - 0.004;\n}\n\n/* soft pastel spill thrown from the prism door across the floor and into the pool.\n   It is a compact analytic light field, fanned to the right exactly the way the doorway\n   paints long coloured rectangles in the reference walkthrough. */\nvec3 prismSpill(vec2 q, float t){\n  float dz = q.y + 12.0;\n  float cx = -6.15 + 0.285 * dz;\n  float hw = max(0.9, 2.00 + 0.115 * dz);\n  float w1 = vnoise(q * 0.85 + vec2(4.3, 1.7)) - 0.5;\n  float w2 = vnoise(q * 3.10 + vec2(1.1, 6.4)) - 0.5;\n  float u = (q.x - cx) / hw + w1 * 0.10 + w2 * 0.035;\n  float m = smoothstep(0.0, 0.075, 1.0 - abs(u));\n  float al = smoothstep(-11.95, -10.55, q.y) * (1.0 - smoothstep(4.2, 6.15, q.y));\n  if (m <= 0.0 || al <= 0.0) return vec3(0.0);\n  float c = clamp(u * 0.5 + 0.5, 0.0, 1.0);\n  vec3 col = mix(vec3(1.0, 0.82, 0.15), vec3(0.62, 0.96, 0.38), smoothstep(0.05, 0.26, c));\n  col = mix(col, vec3(0.14, 0.86, 0.78), smoothstep(0.24, 0.46, c));\n  col = mix(col, vec3(0.30, 0.55, 1.00), smoothstep(0.44, 0.64, c));\n  col = mix(col, vec3(0.66, 0.42, 1.00), smoothstep(0.62, 0.80, c));\n  col = mix(col, vec3(1.00, 0.34, 0.68), smoothstep(0.80, 0.98, c));\n  float pul = 0.94 + 0.06 * sin(t * 0.33 + q.y * 0.27 + u * 2.1);\n  return col * m * al * pul;\n}\n\nvec3 evalDirect(vec3 ro, vec3 rd, Hit h, Surface s, bool under){\n  if (max(max(s.emission.r, s.emission.g), s.emission.b) > 2.0) return s.emission;\n\n  vec3 V = -rd;\n  vec3 col = s.emission;\n  vec3 alb = s.albedo;\n\n  float ca = 1.0;\n  if (under){\n    vec2 cuv = abs(h.n.y) > 0.5 ? h.p.xz : (abs(h.n.x) > 0.5 ? vec2(h.p.z, h.p.y * 0.85) : vec2(h.p.x, h.p.y * 0.85));\n    ca = causticPattern(cuv, uTime);\n  }\n\n  if (under){\n    float caL = ca * 2.2;\n    float c2 = smoothstep(0.08, 0.95, caL);\n    float c3 = min(caL * caL, 1.0);\n    float lit = 0.36 + 0.52 * c2 + 0.22 * c3;\n    col += alb * mix(vec3(0.065, 0.125, 0.145), vec3(0.22, 0.35, 0.38), 0.5 + 0.5 * s.N.y) * s.ao;\n    col += alb * vec3(0.80, 0.94, 0.97) * lit * (0.72 + 0.28 * s.N.y) * s.ao * 0.72;\n    col += alb * prismSpill(h.p.xz, uTime) * (0.58 + 0.32 * c2) * (0.65 + 0.35 * s.N.y) * s.ao * 0.82;\n    return col;\n  }\n\n  vec3 ambUp = vec3(0.32, 0.315, 0.285);\n  vec3 ambDown = vec3(0.045, 0.053, 0.064);\n  col += alb * mix(ambDown, ambUp, 0.5 + 0.5 * s.N.y) * s.ao * 0.31;\n  if (s.N.y < -0.15) col += alb * vec3(0.062, 0.060, 0.05) * s.ao;\n\n  vec3 spec = vec3(0.0);\n  for (int i = 0; i < uLightCount; i++){\n    vec3 dl = LPOS[i] - h.p;\n    float d2 = dot(dl, dl);\n    float att = 1.0 / (1.0 + 0.060 * d2);\n    att *= 1.0 - smoothstep(144.0, 324.0, d2);\n    vec3 L = dl * inversesqrt(d2 + 1e-4);\n    float ndl = max(dot(s.N, L), 0.0);\n    col += alb * LCOL[i] * ndl * att * s.ao * 0.56;\n    vec3 H = normalize(L + V + vec3(1e-5, 0.0, 0.0));\n    float sp = pow(max(dot(s.N, H), 0.0), mix(150.0, 30.0, s.rough));\n    spec += LCOL[i] * sp * ndl * att * s.f0 * 2.2;\n  }\n  col += spec * (0.35 + 0.65 * s.ao);\n\n  if (s.N.y > 0.40 && abs(h.p.y) < 0.085 && h.p.z > -12.3 && h.p.x > -10.5){\n    col += alb * prismSpill(h.p.xz, uTime) * 0.96 * s.ao;\n  }\n  return col;\n}\n\n/* returns the reflected direction and its Fresnel weight for glazed solids */\nbool solidReflection(Surface s, vec3 gn, vec3 rd, out vec3 R, out float F){\n  float NoV = clamp(dot(s.N, -rd), 0.0, 1.0);\n  float graze = pow(1.0 - NoV, 5.0);\n  F = s.f0 + (1.0 - s.f0) * graze * (1.0 + 0.04 * clamp(s.wet, 0.0, 1.0));\n  F *= 1.0 - 0.90 * smoothstep(0.22, 0.72, s.rough);\n  R = vec3(0.0, 1.0, 0.0);\n  if (F < 0.003) return false;\n  /* deterministic, razor-clear mirror direction: no per-pixel / per-frame random\n     normal jitter. That jitter scattered reflections of the ceiling tubes into\n     stippled, blurry specks; a glazed tile should reflect the tubes cleanly. */\n  R = reflect(rd, s.N);\n  /* On the outer roll-over a bent reflection can briefly point below the macro plane.\n     Never collapse it back to the plain flat-face mirror: fold only its normal component\n     back into the room, keeping the bent sideways component from the curved rim. */\n  float rg = dot(R, gn);\n  if (rg < 0.015) R -= gn * (2.0 * (rg - 0.015));\n  R = normalize(R);\n  return true;\n}\n\nfloat waterFresnel(float cosI){\n  return 0.028 + 0.972 * pow(1.0 - clamp(cosI, 0.0, 1.0), 4.6);\n}\n\n/* cheap ambient reflection used only for a water surface seen inside a tile reflection;\n   the wavy pool bottom under it is still traced for real by the queued refraction ray. */\nvec3 waterSheen(vec3 R){\n  float up = clamp(R.y, 0.0, 1.0);\n  vec3 c = mix(vec3(0.16, 0.27, 0.30), vec3(0.50, 0.52, 0.49), smoothstep(0.05, 0.85, up));\n  vec3 L = normalize(vec3(-0.35, 0.78, -0.50));\n  float sp = pow(max(dot(R, L), 0.0), 70.0);\n  c += vec3(1.0, 0.93, 0.82) * sp * 1.3;\n  return c;\n}\n\n/* ──────────────────────────────────────────────────────────────────────────\n   One small ray scheduler for the whole frame.\n   Phase 0 : primary ray (direct light; queues reflection, and for water also refraction).\n   Phase 1 : primary reflection. If that ray lands on the pool, queue its refraction.\n   Phase 2 : refraction through the water surface.\n   There is only ONE traceScene / materialAt / evalDirect call site in the shader,\n   so ANGLE/D3D11 does not have to inline four copies (which froze/link-failed desktop).\n   ────────────────────────────────────────────────────────────────────────── */\nvoid main(){\n  vec2 uv = (gl_FragCoord.xy + uJitter - 0.5 * uResolution) / (0.5 * uResolution.y);\n  vec3 rd = normalize(uCamBasis * vec3(uv.x, uv.y, uInvTanFov));\n  vec3 ro = uCamPos;\n\n  vec3 acc = vec3(0.0);\n  vec3 q1o = vec3(0.0), q1d = vec3(0.0), q2o = vec3(0.0), q2d = vec3(0.0);\n  float q1w = 0.0, q2w = 0.0;\n  int q1m = 0, q2m = 0;\n  bool q1h = false, q2h = false;\n\n  vec3 roC = ro, rdC = rd;\n  float wtC = 1.0;\n  int modeC = 0;                    // 0 primary, 1 reflection, 2 refraction (below water)\n  float primaryT = 1e9;\n\n  for (int phase = 0; phase < uPhases; phase++){\n    if (phase > 0){\n      if (q1h){ roC = q1o; rdC = q1d; wtC = q1w; modeC = q1m; q1h = false; }\n      else if (q2h){ roC = q2o; rdC = q2d; wtC = q2w; modeC = q2m; q2h = false; }\n      else break;\n    }\n\n    Hit h;\n    bool got = traceScene(roC, rdC, 150.0, true, h);\n    if (phase == 0) primaryT = got ? h.t : 1e9;\n\n    if (!got || h.kind == 3){\n      acc += wtC * vec3(0.085, 0.09, 0.088);\n      continue;\n    }\n\n    if (h.kind == 2){\n      /* water surface hit */\n      vec3 N = h.n;\n      float cosI = clamp(dot(-rdC, N), 0.0, 1.0);\n      float F = waterFresnel(cosI);\n      vec3 R = reflect(rdC, N);\n      if (R.y < 0.012){ R.y = 0.012; R = normalize(R); }\n      vec3 T = refract(rdC, N, 1.0 / 1.333);\n      if (dot(T, T) < 0.1) T = reflect(rdC, N);\n      T = normalize(T);\n\n      if (modeC == 0){\n        /* primary water: real traced reflection + real traced refraction through the surface */\n        q1o = h.p + vec3(0.0, 0.014, 0.0); q1d = R; q1w = wtC * F; q1m = 1; q1h = true;\n        q2o = h.p - vec3(0.0, 0.012, 0.0); q2d = T; q2w = wtC * (1.0 - F); q2m = 2; q2h = true;\n      } else if (modeC == 1){\n        /* a tile reflection ray landed on the pool: wavy refraction is traced in the next\n           phase, with a cheap soft reflection term so the water still reads as water */\n        acc += wtC * F * waterSheen(R);\n        q2o = h.p - vec3(0.0, 0.012, 0.0); q2d = T; q2w = wtC * (1.0 - F); q2m = 2; q2h = true;\n      } else {\n        acc += wtC * vec3(0.03, 0.13, 0.15);\n      }\n      continue;\n    }\n\n    /* opaque surface (tile, grout, light fixture) */\n    Surface s = materialAt(h, h.n, rdC);\n    bool under = (modeC == 2) || isUnderwaterPoint(h.p);\n    vec3 c = evalDirect(roC, rdC, h, s, under);\n    if (modeC == 2){\n      float d = h.t + 0.08;\n      vec3 trans = exp(-d * vec3(0.49, 0.112, 0.082));\n      vec3 scatter = vec3(0.014, 0.205, 0.20) * (1.0 - exp(-d * 0.25));\n      c = c * trans + scatter;\n    }\n    acc += c * wtC;\n\n    if (modeC == 0 && !under){\n      vec3 R; float F;\n      if (solidReflection(s, h.n, rdC, R, F)){\n        q1o = h.p + h.n * 0.012; q1d = R; q1w = wtC * F; q1m = 1; q1h = true;\n      }\n    }\n  }\n\n  vec3 col = acc;\n  if (primaryT < 1e8){\n    float fa = 1.0 - exp(-primaryT * 0.0044);\n    col = mix(col, vec3(0.195, 0.195, 0.185), fa);\n  }\n\n  col = max(col, vec3(0.0));\n#ifdef HDR_BUFFER\n  fragColor = vec4(col, 1.0);\n#else\n  fragColor = vec4(col / (1.0 + col), 1.0);\n#endif\n}\n";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const params = new URLSearchParams(location.search);
+/* 超级档的「压榨强度」：每帧做 N 个不同子像素抖动的完整场景求解并取平均。
+   这是唯一还能继续加的维度——uPhases / uTraceIters 已到着色器有效上限，
+   重复同一帧不算精度，抖动累积才是真实超采样（等价 SSAA N×）。
+   默认 1（保持已验证的手机 13 帧行为），想继续榨用 ?superload=N。 */
+const DEFAULT_SUPER_LOAD = Math.max(1, Math.min(64, Math.round(Number(params.get('superload') || 1))));
+const SUPER_LOAD_CHOICES = [1, 8, 25, 30];
+/* 「饱和」不是又一个采样倍数：它在 ×30 之上叠加三条系统级压力
+   (CPU 多核满载 / 每子样本 CPU↔GPU 同步回读 / 全分辨率显存带宽往返)，
+   让瓶颈不再只在 3D 引擎里，整机调度都会吃紧。 */
+const SAT_CHOICE = 'sat';
+const SAT_BLITS = 12;
+const SAT_AUTOSTOP_MS = 60000;
+const SAT_WORKER_SRC = `let stop=false;onmessage=e=>{if(e.data==='stop')stop=true};
+function burn(){if(stop)return;const t=performance.now()+40;let s=0;
+ while(performance.now()<t){for(let i=0;i<20000;i++){s+=Math.sqrt(i*1.000001)^i;s=(s%1e9+1e9)%1e9;}}
+ setTimeout(burn,0);}burn();`;
 const dom = {
   canvas: $('#gl'), loader: $('#loader'), loaderNote: $('#loaderNote'), fallback: $('#fallback'), fallbackMsg: $('#fallbackMsg'),
   brand: $('#brand'), topbar: $('#topbar'), hint: $('#hint'), lockTip: $('#lockTip'), crosshair: $('#crosshair'),
@@ -371,7 +429,9 @@ const dom = {
   btnUI: $('#btnUI'), btnLock: $('#btnLock'), btnRestore: $('#btnRestore'), toast: $('#toast'),
   btnJoy: $('#btnJoy'), joyLabel: $('#joyLabel'),
   confirmOverlay: $('#confirmOverlay'), confirmCard: $('#confirmCard'), confirmTitle: $('#confirmTitle'),
+  confirmKicker: $('#confirmKicker'), confirmMsg: $('#confirmMsg'),
   confirmCancel: $('#confirmCancel'), confirmGo: $('#confirmGo'),
+  loadPicker: $('#loadPicker'), loadRow: $('#loadRow'),
   touchUI: $('#touchUI'), joyBase: $('#joyBase'), joyKnob: $('#joyKnob'), touchTip: $('#touchTip')
 };
 
@@ -501,7 +561,7 @@ function layoutUI(){
 
 /* ── application state ─────────────────────────────────────── */
 const state = {
-  quality: 'auto', renderScale: 0.78, targetScale: 0.78, scaleOverride: null, dprOverride: null,
+  quality: 'auto', superLoad: DEFAULT_SUPER_LOAD, saturate: false, satStart: 0, renderScale: 0.78, targetScale: 0.78, scaleOverride: null, dprOverride: null,
   effectiveScale: 0.78, ready: false, failed: false, hdr: false, renderer: '', time: 0, timeOffset: Number(params.get('t') || 0),
   fov: clamp(Number(params.get('fov') || 62), 42, 80) * Math.PI / 180,
   pos: { x: START.x, z: START.z }, camY: EYE, vel: { x: 0, z: 0 },
@@ -653,6 +713,21 @@ void main(){
   col += gr * uGrain;
   col += (hash21(gl_FragCoord.xy + 4.7) - 0.5) / 255.0;
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+/* 运行平均累积：把第 i 个抖动样本按 1/(i+1) 权重并入累积图，
+   不依赖浮点混合扩展，普通 ping-pong 即可。 */
+const ACCUM_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uPrev;
+uniform sampler2D uCur;
+uniform float uW;
+void main(){
+  vec3 p = texture(uPrev, vUv).rgb;
+  vec3 c = texture(uCur, vUv).rgb;
+  fragColor = vec4(mix(p, c, uW), 1.0);
 }`;
 
 const FXAA_FRAG = `#version 300 es
@@ -816,9 +891,20 @@ const PRESETS = {
      不受 dpr / 动态伸缩 / scale 覆盖影响；实际值仍受设备 GL 上限约束。 */
   '2k':     { label: '2K', dpr: 1.0, scale: 1.0, fixedPixels: 2560 * 1440,  maxPixels: Math.ceil(2560 * 1440 * 1.02),  dynamic: false },
   '4k':     { label: '4K', dpr: 1.0, scale: 1.0, fixedPixels: 3840 * 2160,  maxPixels: Math.ceil(3840 * 2160 * 1.02),  dynamic: false },
-  '8k':     { label: '8K', dpr: 1.0, scale: 1.0, fixedPixels: 7680 * 4320,  maxPixels: Math.ceil(7680 * 4320 * 1.02),  dynamic: false }
+  '8k':     { label: '8K', dpr: 1.0, scale: 1.0, fixedPixels: 7680 * 4320,  maxPixels: Math.ceil(7680 * 4320 * 1.02),  dynamic: false },
+  /* 超级：标称目标 32K 边长（30720×17280），实际值由 fixedResolution 按
+     MAX_TEXTURE_SIZE / 纹理预算等比下压，HUD 与 toast 会明确标「设备上限」。
+     不谎称跑到 30720：浏览器 WebGL2 的纹理尺寸上限普遍 16384，且 6 张
+     全分辨率纹理在 32K 下需约 10 GB 显存。 */
+  super:    { label: '超级', dpr: 1.0, scale: 1.0, fixedPixels: 30720 * 17280,
+              maxPixels: Math.ceil(30720 * 17280 * 1.02), dynamic: false, budgetMB: 4096 }
 };
 
+function halton(i, b){
+  let f = 1, r = 0;
+  while (i > 0){ f /= b; r += f * (i % b); i = Math.floor(i / b); }
+  return r;
+}
 function showFatal(message){
   state.failed = true;
   dom.loader.classList.add('error');
@@ -885,7 +971,7 @@ function createTarget(w, h, ldr = false){
 
 function disposeTargets(){
   if (!targets) return;
-  for (const k of ['scene', 'bloomA', 'bloomB', 'ldr', 'glassA', 'glassB']){
+  for (const k of ['scene', 'bloomA', 'bloomB', 'ldr', 'glassA', 'glassB', 'accA', 'accB']){
     const t = targets[k];
     if (!t) continue;
     gl.deleteFramebuffer(t.fbo); gl.deleteTexture(t.tex);
@@ -937,7 +1023,8 @@ function initGL(){
       extract: makeProgram(VERT_SRC, extractSrc, 'bloom-extract'),
       blur: makeProgram(VERT_SRC, BLUR_FRAG, 'bloom-blur'),
       composite: makeProgram(VERT_SRC, compositeSrc, 'composite'),
-      fxaa: makeProgram(VERT_SRC, FXAA_FRAG, 'fxaa')
+      fxaa: makeProgram(VERT_SRC, FXAA_FRAG, 'fxaa'),
+      accum: makeProgram(VERT_SRC, ACCUM_FRAG, 'accum')
     };
     try {
       programs.glass = makeProgram(VERT_SRC, GLASS_FRAG, 'liquid-glass');
@@ -973,16 +1060,22 @@ function fixedResolution(preset, cssW, cssH){
   const aspect = cssW / Math.max(1, cssH);
   let w = Math.sqrt(preset.fixedPixels * aspect);
   let h = Math.sqrt(preset.fixedPixels / aspect);
-  const cap = Math.min(glCaps.tex, glCaps.rb, 16384);
+  const capOverride = clamp(Number(params.get('supercap') || 0), 0, 32768);
+  const cap = capOverride ? Math.min(glCaps.tex, glCaps.rb, capOverride)
+                          : Math.min(glCaps.tex, glCaps.rb, 16384);
   let k = Math.min(1, cap / Math.max(w, h));
   // scene(HDR 或 LDR) + ldr/glassA/glassB(RGBA8) + bloom(1/4 边长)
   const bpp = (glFormat.internal === gl.RGBA16F ? 8 : 4) * 1.0625 + 12;
   // 默认 384MB 纹理预算，避免 8K 在低端设备直接 OOM；
   // 想强行开满可用 ?maxmem=1024（单位 MB，风险自负）。
-  const budget = clamp(Number(params.get('maxmem') || 384), 64, 2048) * 1024 * 1024;
+  const budget = clamp(Number(params.get('maxmem') || (preset.budgetMB || 384)), 64, 8192) * 1024 * 1024;
   k = Math.min(k, Math.sqrt(budget / (w * h * bpp)));
   w = Math.max(320, Math.round(w * k));
   h = Math.max(200, Math.round(h * k));
+  /* 取整后再按 CSS 宽高比对齐一次：canvas 与 DOM 的 SX/SY 必须同源，
+     否则玻璃 shape 用 SX/SY、折射阈值用 uCssScale，两轴不一致会让
+     亮带/圆角相对按钮框偏斜（超级档最明显）。 */
+  h = Math.max(200, Math.round(w / Math.max(0.05, aspect)));
   return [w, h];
 }
 
@@ -1005,8 +1098,21 @@ function resize(force = false){
       const k = Math.sqrt(canvasCap / (cw * ch)); cw = Math.round(cw * k); ch = Math.round(ch * k);
     }
   }
-  if (force || dom.canvas.width !== cw || dom.canvas.height !== ch){
-    dom.canvas.width = cw; dom.canvas.height = ch;
+  /* ── 关键：canvas 的 drawing buffer 与「画质档的场景分辨率」彻底解耦 ──
+     旧版把 cw/ch（超级档可到 16384×9216，或被预算压到 320×224）
+     直接设为 canvas，再由浏览器拉伸到 CSS 尺寸显示。于是 SX/SY 随档位
+     剧烈变化（沙盒实测 0.32 ~ 8.19，真机 dpr=3 时更极端），DOM 文字、
+     玻璃 shape、折射阈值虽然各自换算正确，但只要两轴比例或合成器缩放
+     有一点偏差，整个 UI 层就相对页面偏移/变形 —— 且只有固定分辨率档出现。
+     现在 canvas 恒定 = CSS 尺寸 × 受限 DPR，UI 坐标系在所有档位完全一致；
+     画质档的 cw/ch 只用于场景/后处理 FBO，最后通过一次 UV 归一化 blit
+     贴到 canvas，不影响任何 UI 几何。 */
+  const uiW = Math.max(320, Math.round(cssW * clamp(window.devicePixelRatio || 1, 1, 2)));
+  const uiH = Math.max(200, Math.round(cssH * clamp(window.devicePixelRatio || 1, 1, 2)));
+  const uiK = Math.min(1, 4096 / Math.max(uiW, uiH));
+  const cW = Math.max(320, Math.round(uiW * uiK)), cH = Math.max(200, Math.round(uiH * uiK));
+  if (force || dom.canvas.width !== cW || dom.canvas.height !== cH){
+    dom.canvas.width = cW; dom.canvas.height = cH;
   }
   let scale = preset.fixedPixels ? 1.0 : (state.scaleOverride != null ? state.scaleOverride : state.renderScale);
   scale = clamp(scale, 0.25, 1.0);
@@ -1016,11 +1122,15 @@ function resize(force = false){
     const k = Math.sqrt(preset.maxPixels / (sw * sh)); sw = Math.max(280, Math.round(sw * k)); sh = Math.max(170, Math.round(sh * k));
   }
   const bw = Math.max(2, Math.ceil(sw / 4)), bh = Math.max(2, Math.ceil(sh / 4));
-  const changed = !targets || sw !== targets.sw || sh !== targets.sh || bw !== targets.bw || bh !== targets.bh || cw !== targets.cw || ch !== targets.ch;
+  const accNeeded = state.quality === 'super' && state.superLoad > 1;
+  const changed = !targets || sw !== targets.sw || sh !== targets.sh || bw !== targets.bw || bh !== targets.bh || cw !== targets.cw || ch !== targets.ch || !!targets.accA !== accNeeded;
   if (changed){
     disposeTargets();
     targets = {
       sw, sh, bw, bh, cw, ch,
+      /* 仅超级档且 superload>1 时分配两张累积图，其它档显存不变 */
+      accA: accNeeded ? createTarget(sw, sh) : null,
+      accB: accNeeded ? createTarget(sw, sh) : null,
       scene: createTarget(sw, sh), bloomA: createTarget(bw, bh), bloomB: createTarget(bw, bh),
       ldr: createTarget(cw, ch, true),
       /* 液态玻璃 UI 的普通高斯毛玻璃源：全分辨率两趟可分离模糊，
@@ -1241,7 +1351,8 @@ function updateStatus(force = false){
   const depth = insidePoolXZ(state.pos.x, state.pos.z) ? Math.max(0, WATER_Y - g) : 0;
   dom.depthVal.textContent = depth > 0.02 ? depth.toFixed(2) : '0.00';
   dom.fpsVal.textContent = state.fpsShown > 0 ? String(Math.min(240, Math.round(state.fpsShown))) : '--';
-  dom.resVal.textContent = layout && layout.sw ? `${layout.sw}×${layout.sh}` : '--';
+  dom.resVal.textContent = layout && layout.sw
+    ? `${layout.sw}×${layout.sh}${state.quality === 'super' && state.superLoad > 1 ? ` · ×${state.superLoad}` : ''}${state.saturate ? ' · 饱和' : ''}` : '--';
   dom.zoneName.style.color = 'rgba(245,236,214,.92)';
 }
 
@@ -1280,19 +1391,54 @@ let jellyRunning = false;
 const jellyStyle = el => {
   el.style.transform=''; el.style.opacity=''; el.style.borderRadius='';
   el.classList.remove('jelly');
+  clearNoWarp(el);
 };
-function jellyTick(){
-  const now=performance.now();
+function clearNoWarp(el){
+  for (const n of el.querySelectorAll('.no-warp')) n.style.transform='';
+}
+/* 单一形变源：容器本身就是 scale(sx,sy)，围绕 .jelly 统一的 center 缩放。
+   文字是容器后代 → 位置自动进入同一个仿射场（标题上移、按钮下移、间距一起拉伸），
+   与玻璃边缘/折射/亮带天然同幅度同相位，没有独立系数、独立中心、独立时间轴。
+   文字层只补 scale(sU/sx, sU/sy) 把两层合成归一为等比 sU → 字形不歪不糊；
+   该补偿以文字自身中心为原点，不改变中心，位置仍完全由容器决定。
+   玻璃 shape 直接读容器 rect（已含 (sx,sy)），裁剪盒也随之与形变一致，不会切掉字。 */
+function counterWarp(el, sx, sy, sU){
+  const ix = sU / sx, iy = sU / sy;
+  const tf = (Math.abs(ix-1)<0.0005 && Math.abs(iy-1)<0.0005) ? ''
+           : `scale(${ix.toFixed(4)},${iy.toFixed(4)})`;
+  for (const n of el.querySelectorAll('.no-warp')) n.style.transform = tf;
+}
+/* 记录当前 Q 弹形变，供玻璃 pass 用非等比矩形覆盖 DOM 的等比矩形 */
+function setJellyShape(el, sx, sy, sU){
+  el._jelly = (Math.abs(sx-1)<0.0004 && Math.abs(sy-1)<0.0004) ? null : {sx,sy,sU};
+}
+/* 积分与 apply：按时间基准分组推进。
+   frameLocked=false（菜单）：实时钟 60fps，恢复原本顺滑的弹出节奏；
+   frameLocked=true （弹窗）：渲染帧时刻，与玻璃 uShape 上传同帧，保证文字不超前。
+   t=max(now,a.last) 保证时钟单调，两条路径交替调用也不会让弹簧倒退；
+   两次调用之间的 dt 由 a.last 分摊，总时长守恒，不会加速或重复弹。 */
+function jellyAdvance(now, frameLocked){
   for (const a of Array.from(jellyAnims)){
-    if (now < a.t0+a.delay) continue;
-    const dt=Math.min((now-a.last)/1000,0.10);
-    a.last=now;
+    if (!!a.frameLocked !== frameLocked) continue;
+    const t = Math.max(now, a.last);
+    if (t < a.t0+a.delay) continue;
+    const dt=Math.min((t-a.last)/1000,0.10);
+    a.last=t;
     let remain=dt;
     while (remain>0){ const h=Math.min(remain,1/240); a.step(h); remain-=h; }
     a.apply();
     /* 只在弹簧自身力度也衰减到近乎 0 时收尾，不中途截断惯性 */
-    if (now-a.t0-a.delay>=a.dur || (Math.abs(a.X-1)<0.0004 && Math.abs(a.v)<0.004)) jellyFinish(a);
+    if (t-a.t0-a.delay>=a.dur || (Math.abs(a.X-1)<0.0004 && Math.abs(a.v)<0.004)) jellyFinish(a);
   }
+}
+/* 两条时间轴彻底分开，互不串扰：
+   菜单 → 实时钟 60fps（弹出节奏与改版前完全一致）；
+   弹窗 → 只在 drawLiquidGlass() 里随渲染帧推进，每次推进紧接一次
+          collectGlassShapes + uShape 上传，DOM 变化次数严格等于上传次数。
+   否则 DOM 按 60fps 跑、玻璃按超级档 13fps 上传，文字一路超前于卡片。
+   渲染循环若被暂停，jellyStart 的兜底仍会收尾，不会永久卡住。 */
+function jellyTick(){
+  jellyAdvance(performance.now(), false);
   if (jellyAnims.size) setTimeout(jellyTick,16); else jellyRunning=false;
 }
 function jellyFinish(a){
@@ -1305,6 +1451,8 @@ function jellyFinish(a){
        避免合成器过渡时间轴被节流时玻璃形状卡在最后一次过冲上 */
     a.el.style.transform='translateY(0px) scale(1,1)';
     a.el.style.borderRadius='';
+    a.el._jelly=null;
+    clearNoWarp(a.el);
     a.el.style.opacity=String(a.endOp);
   }
 }
@@ -1325,7 +1473,7 @@ function jellyIn(el,o){
   const omega=o.omega||18, zeta=o.zeta||.45;
   const ax=o.ax, ay=o.ay, ty=o.ty||0, rad=o.rad||16, radJ=o.radJelly||30, fade=o.fade||3.4;
   const a={el,endOp:1,t0:performance.now(),last:performance.now(),delay:o.delay||0,
-           dur:o.dur||1200,X:0,v:o.v0||0,turns:0,phase:1,omega2:o.omega2||20,
+           dur:o.dur||1200,X:0,v:o.v0||0,turns:0,phase:1,omega2:o.omega2||20,frameLocked:!!o.frameLocked,
     step(h){
       /* 前两次弹用欠阻尼 ω≈14（涌出与回弹都放慢，不再一窜一收）；
          第二次弹（回弹谷）到达后切临界阻尼 ω₂=20（收敛比回弹快，
@@ -1347,45 +1495,108 @@ function jellyIn(el,o){
       const stretch=vel*.42;                            // 速度带来的 Q 弹拉伸
       const sx=clamp(1+d*ax-stretch*.55,.05,2.2);
       const sy=clamp(1+d*ay+stretch*.55,.05,2.2);
+      /* 容器直接承载 (sx,sy)：文字位置、DOM 裁剪、玻璃 rect 三者同源 */
+      const sU = Math.sqrt(Math.max(0.0001, sx * sy));
       el.style.transform=`translateY(${(ty*(1-this.X)).toFixed(2)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
       el.style.borderRadius=`${(rad+Math.abs(d)*radJ+Math.abs(vel)*8).toFixed(1)}px`;
+      setJellyShape(el,sx,sy,sU);
       el.style.opacity=clamp(this.X*fade,0,1).toFixed(3);
+      counterWarp(el,sx,sy,sU);
     }};
   jellyStart(a);
 }
 function jellyOut(el,cb){
   if (JELLY_REDUCE || !el){ cb&&cb(); return; }
   cancelJelly(el);
+  const frameLocked = !!el.dataset.frameLocked;
   el.classList.add('jelly');
-  const a={el,endOp:0,t0:performance.now(),last:performance.now(),delay:0,dur:190,X:1,v:0,
+  const a={el,endOp:0,t0:performance.now(),last:performance.now(),delay:0,dur:190,X:1,v:0,frameLocked,
     step(h){ this.X=Math.max(0,this.X-h/0.19); },      // 单段收缩，无回弹
     apply(){
       const e=1-this.X, c=1-Math.pow(1-e,3);           // easeOutCubic
-      el.style.transform=`translateY(${(4*c).toFixed(2)}px) scale(${(1-.14*c).toFixed(4)},${(1-.20*c).toFixed(4)})`;
+      const ox=1-.14*c, oy=1-.20*c, sU=Math.sqrt(Math.max(0.0001,ox*oy));
+      el.style.transform=`translateY(${(4*c).toFixed(2)}px) scale(${ox.toFixed(4)},${oy.toFixed(4)})`;
       el.style.opacity=(1-c).toFixed(3);
+      setJellyShape(el,ox,oy,sU);
+      counterWarp(el,ox,oy,sU);
     }};
   a.done=cb;
   jellyStart(a);
 }
 
-/* 高分辨率档确认：4K / 8K 像素量大，低性能设备可能发热卡顿 */
+/* 高分辨率档确认：4K / 8K 一重，超级五重 */
 let pendingQuality = null;
-const CONFIRM_QUALITIES = new Set(['4k', '8k']);
+let confirmStep = 0;
+const CONFIRM_QUALITIES = new Set(['4k', '8k', 'super']);
+/* 五张玻璃弹窗：文案如实写清「目标 / 实际 / 代价」，不把做不到的倍数说成已实现 */
+const SUPER_WARNINGS = [
+  { t:'超级画质 · 警告 1/5', m:'此档会持续满载渲染：追踪迭代 ×4、反射相位拉满、辉光与抗锯齿多轮。低性能设备可能会导致发热卡顿，请谨慎选择。' },
+  { t:'警告 2/5 · 分辨率', m:'标称目标 32K（30720×17280）。浏览器 WebGL2 纹理尺寸上限普遍 16384，实际分辨率会按设备上限等比下压，并以「设备上限」标注。' },
+  { t:'警告 3/5 · 显存', m:'场景 + 后处理共 6 张全分辨率纹理；真 32K 约需 10 GB 以上显存。本档上限 4 GB，仍可能触发显存不足或显卡驱动重置。' },
+  { t:'警告 4/5 · 帧率', m:'渲染精度不是电影档的 25 倍、抗锯齿不是 30 倍、反射不是 25 倍：着色器没有这些采样倍数旋钮，此档只是把现有可调项拉到有效上限。帧率会极低，成绩不可与其它档对比。可在最后一步选择「压榨强度」，按每帧子像素采样数继续加负载。' },
+  { t:'最后确认 · 5/5', m:'即使用 RTX 5090，超高分辨率下单帧也远非实时；手机 WebView 更可能出现长时间无响应。选「饱和」还会同时满载 CPU 多核、强制每样本同步回读、压满显存带宽，整机响应都会变慢；可用复位 / Esc 或 60 秒保护退出。确定仍要运行？' }
+];
 function confirmOpen(){ return dom.confirmOverlay.classList.contains('show') && !dom.confirmOverlay.classList.contains('closing'); }
+dom.confirmCard.dataset.frameLocked = '1';   // 弹窗跟渲染帧；菜单保持实时钟
+let pendingLoad = DEFAULT_SUPER_LOAD, pendingSat = false;
+function buildLoadPicker(){
+  if (dom.loadRow.childElementCount) return;
+  for (const n of SUPER_LOAD_CHOICES){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'confirm-btn load-btn';
+    b.dataset.load = String(n); b.innerHTML = `<span class="no-warp">×${n}</span>`;
+    b.addEventListener('click', () => { pendingLoad = n; pendingSat = false; updateLoadPicker(); });
+    dom.loadRow.appendChild(b);
+  }
+  const sb = document.createElement('button');
+  sb.type = 'button'; sb.className = 'confirm-btn load-btn';
+  sb.dataset.load = SAT_CHOICE; sb.innerHTML = '<span class="no-warp">饱和</span>';
+  sb.addEventListener('click', () => { pendingLoad = 30; pendingSat = true; updateLoadPicker(); });
+  dom.loadRow.appendChild(sb);
+}
+function updateLoadPicker(){
+  for (const b of dom.loadRow.children)
+    b.classList.toggle('sel', pendingSat ? b.dataset.load === SAT_CHOICE : Number(b.dataset.load) === pendingLoad);
+}
+/* 初始化即建好按钮：collectGlassShapes 只缓存一次 glass.els，
+   若等到首次弹窗才创建，强度按钮就拿不到液态玻璃的光学名额。 */
+buildLoadPicker();
+function renderConfirmStep(){
+  buildLoadPicker();
+  const superLast = pendingQuality === 'super' && confirmStep === SUPER_WARNINGS.length - 1;
+  dom.loadPicker.hidden = !superLast;
+  if (superLast) updateLoadPicker();
+  if (pendingQuality === 'super'){
+    const w = SUPER_WARNINGS[confirmStep];
+    dom.confirmKicker.textContent = `警告 ${confirmStep + 1} / 5 · SUPER QUALITY`;
+    dom.confirmTitle.textContent = w.t;
+    dom.confirmMsg.textContent = w.m;
+    dom.confirmGo.firstElementChild.textContent = confirmStep === SUPER_WARNINGS.length - 1 ? '仍要运行' : '继续';
+  } else {
+    dom.confirmKicker.textContent = 'RENDER QUALITY';
+    dom.confirmTitle.textContent = `${qualityLabel(pendingQuality)} 画质`;
+    dom.confirmMsg.textContent = '低性能设备可能会导致发热卡顿，请谨慎选择。';
+    dom.confirmGo.firstElementChild.textContent = '继续';
+  }
+}
 function askQualityConfirm(q){
   pendingQuality = q;
-  dom.confirmTitle.textContent = `${qualityLabel(q)} 画质`;
+  confirmStep = 0;
+  pendingLoad = state.superLoad;
+  pendingSat = state.saturate;
+  renderConfirmStep();
   cancelJelly(dom.confirmCard);
   dom.confirmOverlay.classList.remove('closing');
   dom.confirmOverlay.classList.add('show');
   dom.confirmOverlay.setAttribute('aria-hidden', 'false');
   /* 卡片：宽而薄的一滩水涌出 → 过冲(弹1) → 回弹(弹2) → 归位。
      两个按钮不再各自弹，随卡片一起变形，避免多个元素错开弹显得「弹好多次」 */
-  jellyIn(dom.confirmCard,{dur:1200,ax:.44,ay:.80,omega:13.2,zeta:.40,omega2:20,ty:14,rad:20,radJelly:40,fade:4});
+  jellyIn(dom.confirmCard,{dur:1200,ax:.44,ay:.80,omega:13.2,zeta:.40,omega2:20,ty:14,rad:20,radJelly:40,fade:4,frameLocked:true});
   dom.confirmCancel.focus();
 }
 function closeQualityConfirm(){
   pendingQuality = null;
+  confirmStep = 0;
   dom.confirmOverlay.classList.add('closing');
   dom.confirmOverlay.setAttribute('aria-hidden', 'true');
   jellyOut(dom.confirmCard,()=>{
@@ -1397,22 +1608,95 @@ function closeQualityConfirm(){
 }
 function commitQualityConfirm(){
   const q = pendingQuality;
+  if (q === 'super' && confirmStep < SUPER_WARNINGS.length - 1){
+    confirmStep++;
+    renderConfirmStep();
+    cancelJelly(dom.confirmCard);
+    jellyIn(dom.confirmCard,{dur:1200,ax:.44,ay:.80,omega:13.2,zeta:.40,omega2:20,ty:14,rad:20,radJelly:40,fade:4,frameLocked:true});
+    dom.confirmCancel.focus();
+    return;
+  }
   closeQualityConfirm();
   if (!q) return;
+  if (q === 'super'){
+    state.superLoad = pendingSat ? 30 : pendingLoad;
+    setSaturation(!!pendingSat);
+  } else setSaturation(false);
   applyQuality(q);
   showQualityToast(q);
 }
 function showQualityToast(q){
   const p = PRESETS[q];
   let suffix = q === 'auto' ? ' · 随帧率伸缩' : '';
+  if (q === 'super') suffix = ' · 极限档' + (state.superLoad > 1 ? ` · 超采样 ×${state.superLoad}` : '');
   if (p && p.fixedPixels){
-    const px = dom.canvas.width * dom.canvas.height;
+    const rw = targets ? targets.cw : dom.canvas.width, rh = targets ? targets.ch : dom.canvas.height;
+    const px = rw * rh;
     const limited = px < p.fixedPixels * 0.98 ? ' · 设备上限' : '';
-    suffix = ` · ${dom.canvas.width}×${dom.canvas.height}${limited}`;
+    suffix = ` · ${rw}×${rh}${limited}`;
+    if (q === 'super' && state.saturate) suffix += ' · 饱和模式';
   }
   showToast(`画质已切换：${qualityLabel(q)}${suffix}`, 1700);
 }
 function qualityLabel(q){ return (PRESETS[q] || PRESETS.auto).label; }
+
+/* ── 饱和模式：三条系统级压力 ──────────────────────────────────
+   ① CPU：navigator.hardwareConcurrency 个 data-URL Worker 跑密集循环，
+      每个占满一核；WebView 不许建 Worker 时降级到主线程分段忙循环。
+   ② 同步：每个子样本后一次 1×1 readPixels，强制 CPU 等 GPU 完成该 draw，
+      浏览器渲染进程主线程被拖住，输入与 UI 一起卡（而不是只有画面 2fps）。
+   ③ 带宽：玻璃画完后在两张全分辨率纹理间 ping-pong SAT_BLITS 次，
+      把显存读写也压满，桌面合成器取帧缓冲同样要抢带宽。
+   单帧仍被同步点切成多段，避免连续忙超过 Windows TDR 默认 2s 阈值：
+   超过阈值的结果是驱动重置 / 上下文丢失（网页直接黑），不是「卡」。 */
+let satWorkers = [], satProbe = new Uint8Array(64), satFmt = null, satTyp = null;
+function burnMain(ms){
+  const t = performance.now() + ms; let s = 0;
+  while (performance.now() < t) for (let i = 0; i < 20000; i++){ s += Math.sqrt(i * 1.000001) ^ i; s = (s % 1e9 + 1e9) % 1e9; }
+  return s;
+}
+function setSaturation(on){
+  for (const w of satWorkers) { try { w.terminate(); } catch(e){} }
+  satWorkers = [];
+  state.saturate = !!on;
+  state.satStart = on ? performance.now() : 0;
+  if (!on) return;
+  const n = Math.min(8, Math.max(2, navigator.hardwareConcurrency || 4));
+  const url = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(SAT_WORKER_SRC);
+  for (let i = 0; i < n; i++){
+    try { satWorkers.push(new Worker(url)); } catch(e){ break; }
+  }
+  showToast(`饱和模式已启动 · ${satWorkers.length || '主线程'} 路满载 · 复位 / Esc / 60s 自动退出`, 3000);
+}
+function exitSaturation(reason){
+  if (!state.saturate) return false;
+  setSaturation(false);
+  applyQuality('auto');
+  showToast(`已退出饱和模式${reason ? ' · ' + reason : ''} · 恢复自动画质`, 2600);
+  return true;
+}
+function satSyncProbe(){
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.fbo);
+  if (satFmt == null){
+    satFmt = gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_FORMAT);
+    satTyp = gl.getParameter(gl.IMPLEMENTATION_COLOR_READ_TYPE);
+  }
+  try { gl.readPixels(0, 0, 1, 1, satFmt, satTyp, satProbe); } catch(e){}
+}
+function satBandwidth(){
+  const p = programs.fxaa, u = p.u;
+  gl.useProgram(p.prog);
+  gl.viewport(0, 0, targets.cw, targets.ch);
+  let src = targets.ldr.tex;
+  for (let i = 0; i < SAT_BLITS; i++){
+    const even = i % 2 === 0;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, even ? targets.glassA.fbo : targets.glassB.fbo);
+    bindTex(0, src, u.uTex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    src = even ? targets.glassA.tex : targets.glassB.tex;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
 function updateQualityUI(){
   dom.qualityLabel.textContent = qualityLabel(state.quality);
   $$('#qualityMenu button[data-q]').forEach(b => b.classList.toggle('sel', b.dataset.q === state.quality));
@@ -1659,6 +1943,7 @@ function collectGlassShapes(){
     const top = Array.from(document.querySelectorAll('#topbar .pill-btn'));
     // 确认弹窗排最前：出现时优先占用 GLASS_MAX 名额，保证按钮一定是玻璃材质
     glass.els = [dom.confirmCard, dom.confirmCancel, dom.confirmGo,
+      ...Array.from(dom.loadRow.children),
       dom.status, dom.hint, dom.btnLock, ...top, dom.qualityMenu,
       dom.joyBase, dom.joyKnob, dom.lockTip, dom.toast, dom.btnRestore];
   }
@@ -1697,6 +1982,9 @@ function collectGlassShapes(){
     const st = styleOf(el);
     let rad = parseFloat(st.borderRadius) || 0;
     if ((st.borderRadius || '').indexOf('%') >= 0) rad = Math.min(rect.width, rect.height) * rad / 100;
+    /* canvas 已是 CSS×受限DPR，SX=SY 恒定，与画质档无关；
+       rect 直接就是形变后的玻璃矩形，中心/半宽半高/圆角与 DOM 盒子、
+       文字所在的仿射场、shader 的 frag 坐标系全部同源。 */
     const bx = rect.width * SX * 0.5, by = rect.height * SY * 0.5;
     const i = glass.count++;
     glass.shape[i * 4] = (rect.left + rect.width * 0.5) * SX;
@@ -1739,6 +2027,10 @@ function renderGlassBlur(){
 
 function drawLiquidGlass(){
   if (!gl || !programs || !programs.glass || !targets || !targets.glassB) return;
+  /* 关键：画玻璃的那一帧先把 DOM 动画推进到同一时刻，再读 rect。
+     否则高帧率 DOM 动画会跑在低频渲染帧前面（超级档一帧可达数十 ms），
+     玻璃卡片跟不上文字 → 看着「不同步」。同一次 now、同一次积分、同一次 apply。 */
+  if (jellyAnims.size){ jellyAdvance(performance.now(), true); }
   collectGlassShapes();
   if (!glass.count) return;
   const g = programs.glass;
@@ -1748,7 +2040,9 @@ function drawLiquidGlass(){
   bindTex(0, targets.glassB.tex, g.u.uBlur);
   bindTex(1, targets.ldr.tex, g.u.uClear);
   gl.uniform2f(g.u.uResolution, dom.canvas.width, dom.canvas.height);
-  gl.uniform1f(g.u.uCssScale, dom.canvas.width / (dom.canvas.clientWidth || layout.cssW));
+  /* 与 collectGlassShapes 的 SX/SY 同源：用几何平均，避免任一轴阈值偏大 */
+  const cssW = dom.canvas.clientWidth || layout.cssW, cssH = dom.canvas.clientHeight || layout.cssH;
+  gl.uniform1f(g.u.uCssScale, Math.sqrt((dom.canvas.width / cssW) * (dom.canvas.height / cssH)));
   /* 控制台那套液态玻璃的等效光学参数：折射 0.75、厚度 0.08 */
   gl.uniform1f(g.u.uRefraction, 0.75);
   gl.uniform1f(g.u.uThickness, 0.08);
@@ -1778,6 +2072,12 @@ function renderFrame(time, captureOnly = false){
   const invTan = 1 / Math.tan(fov * 0.5);
 
   // 1 — solve the world into an HDR texture
+  //     超级档 ?superload=N：N 个 Halton 子像素抖动的完整求解，运行平均累积。
+  //     N 是唯一还能再往上加的负载维度，且是真实超采样而非重复烧同一帧。
+  const superOn = state.quality === 'super';
+  const satOn = superOn && state.saturate;
+  const loadN = superOn ? state.superLoad : 1;
+  const doAccum = loadN > 1 && targets.accA;
   gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.fbo);
   gl.viewport(0, 0, targets.sw, targets.sh);
   gl.useProgram(programs.scene.prog);
@@ -1788,18 +2088,48 @@ function renderFrame(time, captureOnly = false){
   gl.uniformMatrix3fv(su.uCamBasis, false, basis);
   gl.uniform1f(su.uInvTanFov, invTan);
   gl.uniform1f(su.uFrame, state.frame);
-  gl.uniform1i(su.uPhases, 3);
+  /* 超级档：只提高真实可调的旋钮。uRoomCount/uObCount/uLightCount 对应
+     固定长度常量数组，调大会越界读未初始化数据，故保持原值；uPhases 的
+     q1/q2 队列最多挂 2 条，5 相位已是有效上限。 */
+  gl.uniform1i(su.uPhases, superOn ? 5 : 3);
   gl.uniform1i(su.uRoomCount, 10);
-  gl.uniform1i(su.uTraceIters, 12);
+  gl.uniform1i(su.uTraceIters, superOn ? 48 : 12);
   gl.uniform1i(su.uObCount, 6);
   gl.uniform1i(su.uLightCount, 9);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  let sceneTex = targets.scene.tex;
+  let accPrev = null;
+  for (let si = 0; si < loadN; si++){
+    /* Halton(2,3) 抖动，落在 [-0.5,0.5] 子像素内 */
+    const jitter = doAccum ? [halton(si + 1, 2) - 0.5, halton(si + 1, 3) - 0.5] : [0, 0];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, targets.scene.fbo);
+    gl.useProgram(programs.scene.prog);
+    gl.uniform2f(su.uJitter, jitter[0], jitter[1]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    /* 每个子样本强制一次 CPU↔GPU 同步往返：GPU 队列被切成 30 段但始终有活，
+       同时浏览器主线程被 readPixels 拖住 → 整页无响应，而不是「只有画面卡」。 */
+    if (satOn) satSyncProbe();
+    if (satWorkers.length === 0 && satOn) burnMain(8);   // Worker 不可用时的 CPU 兜底
+    if (doAccum){
+      const dst = si % 2 === 0 ? targets.accA : targets.accB;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+      gl.viewport(0, 0, targets.sw, targets.sh);
+      gl.useProgram(programs.accum.prog);
+      const au = programs.accum.u;
+      bindTex(0, accPrev ? accPrev.tex : targets.scene.tex, au.uPrev);
+      bindTex(1, targets.scene.tex, au.uCur);
+      gl.uniform1f(au.uW, si === 0 ? 1 : 1 / (si + 1));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      accPrev = dst;
+    }
+  }
+  if (accPrev) sceneTex = accPrev.tex;
+  gl.viewport(0, 0, targets.sw, targets.sh);
 
   // 2 — bright-pass downsample to quarter resolution
   gl.bindFramebuffer(gl.FRAMEBUFFER, targets.bloomA.fbo);
   gl.viewport(0, 0, targets.bw, targets.bh);
   gl.useProgram(programs.extract.prog);
-  bindTex(0, targets.scene.tex, programs.extract.u.uScene);
+  bindTex(0, sceneTex, programs.extract.u.uScene);
   gl.uniform2f(programs.extract.u.uSceneTexel, 1 / targets.sw, 1 / targets.sh);
   gl.uniform1f(programs.extract.u.uThreshold, Number(params.get('thr') ?? 1.12));
   gl.uniform1f(programs.extract.u.uKnee, Number(params.get('knee') ?? 0.34));
@@ -1807,7 +2137,8 @@ function renderFrame(time, captureOnly = false){
 
   // 3 — three widening separable gaussian passes
   gl.useProgram(programs.blur.prog);
-  const steps = state.quality === 'low' ? [1.3, 2.2] : [1.2, 2.0, 3.2];
+  const steps = state.quality === 'super' ? [0.8, 1.2, 2.0, 3.2, 4.6]
+              : state.quality === 'low' ? [1.3, 2.2] : [1.2, 2.0, 3.2];
   let srcT = targets.bloomA, dstT = targets.bloomB;
   for (let i = 0; i < steps.length; i++){
     const s = steps[i] / Math.min(targets.bw, targets.bh);
@@ -1828,10 +2159,10 @@ function renderFrame(time, captureOnly = false){
 
   // 4 — composite, tone map, grade and grain into an LDR buffer
   gl.bindFramebuffer(gl.FRAMEBUFFER, targets.ldr.fbo);
-  gl.viewport(0, 0, dom.canvas.width, dom.canvas.height);
+  gl.viewport(0, 0, targets.cw, targets.ch);
   gl.useProgram(programs.composite.prog);
   const cu = programs.composite.u;
-  bindTex(0, targets.scene.tex, cu.uScene);
+  bindTex(0, sceneTex, cu.uScene);
   bindTex(1, bloomTex, cu.uBloom);
   gl.uniform1f(cu.uExposure, Number(params.get('exp') ?? 0.58));
   gl.uniform1f(cu.uBloomStrength, Number(params.get('bloom') ?? 0.28));
@@ -1858,14 +2189,29 @@ function renderFrame(time, captureOnly = false){
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   // 5 — FXAA smooths the thin grout lines and one-pixel neon dashes
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.viewport(0, 0, dom.canvas.width, dom.canvas.height);
+  //     超级档多轮 ping-pong（复用 glassA/glassB，均在 cw×ch），最后一轮贴屏。
+  //     页面没有 MSAA/SSAA 采样倍数旋钮，30 倍抗锯齿不可实现，这里只是多轮后处理。
+  const aaPasses = state.quality === 'super'
+    ? clamp(Math.round(Number(params.get('superfxaa') || 3)), 1, 8) : 1;
+  let aaSrc = targets.ldr.tex;
   gl.useProgram(programs.fxaa.prog);
-  bindTex(0, targets.ldr.tex, programs.fxaa.u.uTex);
-  gl.uniform2f(programs.fxaa.u.uTexel, 1.0 / dom.canvas.width, 1.0 / dom.canvas.height);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  /* 输入纹理恒为 cw×ch，故 uTexel 用 targets 尺寸；只有最后一轮贴屏时
+     viewport 换成 canvas 的 UI 分辨率，完成场景链 → 显示层的一次缩放。 */
+  gl.uniform2f(programs.fxaa.u.uTexel, 1.0 / targets.cw, 1.0 / targets.ch);
+  for (let a = 0; a < aaPasses; a++){
+    const last = a === aaPasses - 1;
+    const dst = last ? null : (a % 2 === 0 ? targets.glassA.fbo : targets.glassB.fbo);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst);
+    gl.viewport(0, 0, last ? dom.canvas.width : targets.cw, last ? dom.canvas.height : targets.ch);
+    bindTex(0, aaSrc, programs.fxaa.u.uTex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!last) aaSrc = a % 2 === 0 ? targets.glassA.tex : targets.glassB.tex;
+  }
   renderGlassBlur();
   drawLiquidGlass();
+  /* 玻璃已画到屏幕，此后只在 FBO 间 ping-pong，不贴屏、不改画面，
+     纯把显存读写带宽也压满。下一帧 renderGlassBlur 会重写这两张纹理。 */
+  if (satOn) satBandwidth();
 
   if (!captureOnly) state.frame = (state.frame + 1) % 100000;
 }
@@ -1875,7 +2221,9 @@ let rafId = 0;
 function updatePerf(dt){
   if (dt <= 0) return;
   const inst = 1 / dt;
-  state.fpsSmooth = state.fpsSmooth > 0 ? lerp(state.fpsSmooth, inst, 0.08) : inst;
+  /* 饱和模式一帧可能长达数百 ms，0.08 的平滑会让 HUD 长期停在历史高帧率；
+     此档直接取瞬时值，第一帧就如实显示 1~2 fps。 */
+  state.fpsSmooth = state.fpsSmooth > 0 ? lerp(state.fpsSmooth, inst, state.saturate ? 1 : 0.08) : inst;
   state.fpsShown = state.fpsSmooth;
   const preset = PRESETS[state.quality] || PRESETS.auto;
   if (preset.dynamic && state.scaleOverride == null && !state.failed){
@@ -1895,17 +2243,22 @@ function updatePerf(dt){
 function tick(nowMs){
   rafId = requestAnimationFrame(tick);
   if (document.hidden || state.failed) { lastNow = nowMs; return; }
+  if (state.saturate && performance.now() - state.satStart > SAT_AUTOSTOP_MS) exitSaturation('60 秒保护');
   /* 每帧核对窗口尺寸：软件渲染或 WebView 里 resize 事件与定时器可能被长时间
      推迟，这一层兜底保证尺寸一变布局最终必定重排（开销仅两次属性比较）。 */
   if (layoutUI.lastW !== window.innerWidth || layoutUI.lastH !== window.innerHeight) layoutUI();
   if (!lastNow) lastNow = nowMs;
-  let dt = (nowMs - lastNow) / 1000; lastNow = nowMs;
-  dt = clamp(dt, 0.001, 0.08);
+  const rawDt = (nowMs - lastNow) / 1000; lastNow = nowMs;
+  /* 物理步长仍限幅（避免卡顿后瞬移），但帧率统计用未限幅的真实间隔：
+     饱和模式单帧可达数百 ms，旧版 clamp 到 0.08 后最低只能显示 12.5fps，
+     再经平滑会停在 240，完全看不出「性能严重不足」。 */
+  let dt = clamp(rawDt, 0.001, 0.08);
   state.time += dt;
   updatePlayer(dt);
   updateStatus();
   renderFrame(state.time);
-  updatePerf(dt);
+  updatePerf(Math.max(rawDt, 0.001));
+  if (state.saturate) updateStatus(true);   // 低帧率下 HUD 不再停在上一帧的旧数字
 
   if (!state.ready){
     state.framesUntilReady++;
@@ -1943,6 +2296,7 @@ function wireInput(){
       if (e.code === 'Enter' || e.code === 'Space'){ commitQualityConfirm(); e.preventDefault(); return; }
       return;
     }
+    if (e.code === 'Escape' && state.saturate){ exitSaturation('Esc'); return; }
     if (e.code === 'Escape' && state.qualityOpen){ openQuality(false); return; }
     if (MOVE_CODES.has(e.code)){
       state.keys.add(e.code);
@@ -2018,7 +2372,7 @@ function wireInput(){
   /* UI buttons */
   dom.btnTour.addEventListener('click', () => setTour(!state.tour));
   dom.btnAudio.addEventListener('click', toggleAudio);
-  dom.btnReset.addEventListener('click', resetView);
+  dom.btnReset.addEventListener('click', () => { if (!exitSaturation('复位')) resetView(); });
   dom.btnFull.addEventListener('click', toggleFullscreen);
   if (dom.btnUI) dom.btnUI.addEventListener('click', () => toggleClean());
   dom.btnJoy.addEventListener('click', e => { e.stopPropagation(); setJoy(!joyOn); });
@@ -2031,7 +2385,9 @@ function wireInput(){
     const q = b.dataset.q;
     openQuality(false);
     if (q === 'photo'){ toggleClean(true); return; }
-    if (CONFIRM_QUALITIES.has(q) && state.quality !== q){
+    /* 超级档每次都走 5 重确认：最后一页要能改「压榨强度」，
+       已处于超级档时也必须能重进，否则强度只能固定一次。 */
+    if (CONFIRM_QUALITIES.has(q) && (state.quality !== q || q === 'super')){
       askQualityConfirm(q);
       return;
     }
